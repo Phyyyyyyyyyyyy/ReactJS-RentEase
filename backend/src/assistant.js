@@ -18,11 +18,15 @@ const ROLE_GUIDE = {
 - Open a property ("View units") to see all its units; pick a vacant unit and send an application with a message and preferred move-in date.
 - My Applications: see pending, approved and rejected applications. An approved application becomes a lease (12 months, or the contract term for rent-to-own).
 - Rent & Payments: see what is due each month, pay online through GCash checkout, and download receipts.
+- Pay with GCash: send money to the owner's GCash number or QR, then add the receipt screenshot and click
+  "Fill in from screenshot (AI)" to fill in the amount, date and reference number. Check them, then submit; the owner confirms it.
 - The bell in the top bar shows notifications (approvals, payment confirmations, reminders).
 - My Profile: update name, contact details, photo and password.
 Tenants cannot manage properties, approve applications, or see other tenants.`,
   owner: `Sidebar pages: Dashboard, My Properties, Applications, Rent Payments, Finances, My Profile.
 - My Properties: add, edit and delete properties and their units, and assign a manager to a property.
+  "Create from a file (AI)" on My Properties reads a flyer photo, PDF, Excel sheet or text/CSV list of units and fills in the
+  property and units for the owner to check before saving.
   A property or unit with tenancy records (leases or payments) cannot be deleted.
   Changing a unit's rent does not change existing leases; each lease keeps its own rent.
 - Applications: approve or reject tenant applications. Approving creates the lease and marks the unit occupied.
@@ -90,14 +94,29 @@ export class AssistantError extends Error {
   }
 }
 
+/** Turn a Gemini API error into a message for the user. */
+function serviceError(error) {
+  if (!(error instanceof ApiError)) return error;
+  console.error(`Assistant API error ${error.status}: ${error.message}`);
+  if (error.status === 429) {
+    return new AssistantError('The assistant has reached its free daily limit. Please try again later.', 429);
+  }
+  return new AssistantError('The assistant is unavailable right now. Please try again later.');
+}
+
 /**
- * The function that asks Gemini. Returns null when no API key is set (the assistant is
- * then shown as unavailable). Tests pass their own function to createApp instead.
+ * The AI functions, backed by Gemini:
+ *   ask({ system, messages })            -> reply text (the help chat)
+ *   extract({ prompt, schema, file })    -> an object matching `schema`, read from the file
+ *                                           (file is { mimeType, data } or { text }, see aiExtract.js)
+ * Returns null when no API key is set (the AI features are then hidden).
+ * Tests pass their own { ask, extract } to createApp instead.
  */
 export function defaultAssistant() {
   if (!config.geminiApiKey) return null;
   const ai = new GoogleGenAI({ apiKey: config.geminiApiKey });
-  return async ({ system, messages }) => {
+
+  const ask = async ({ system, messages }) => {
     let response;
     try {
       response = await ai.models.generateContent({
@@ -106,14 +125,34 @@ export function defaultAssistant() {
         config: { systemInstruction: system, maxOutputTokens: 1000 },
       });
     } catch (error) {
-      if (!(error instanceof ApiError)) throw error;
-      console.error(`Assistant API error ${error.status}: ${error.message}`);
-      if (error.status === 429) {
-        throw new AssistantError('The assistant has reached its free daily limit. Please try again later.', 429);
-      }
-      throw new AssistantError('The assistant is unavailable right now. Please try again later.');
+      throw serviceError(error);
     }
     const text = (response.text || '').trim();
     return text || "Sorry, I can't help with that. Try asking about a RentEase page or feature.";
   };
+
+  const extract = async ({ prompt, schema, file }) => {
+    const part = file.text !== undefined
+      ? { text: `--- FILE CONTENTS ---
+${file.text}
+--- END OF FILE ---` }
+      : { inlineData: { mimeType: file.mimeType, data: file.data } };
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: config.assistantModel,
+        contents: [{ role: 'user', parts: [part, { text: prompt }] }],
+        config: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: 8000 },
+      });
+    } catch (error) {
+      throw serviceError(error);
+    }
+    try {
+      return JSON.parse(response.text || '');
+    } catch {
+      throw new AssistantError("The assistant couldn't read that file. Try a clearer image or a different file.", 422);
+    }
+  };
+
+  return { ask, extract };
 }

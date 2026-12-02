@@ -46,7 +46,7 @@ function contentSecurityPolicy(html) {
 
 export function createApp(db, {
   mediaDir = config.mediaDir, frontendDist = config.frontendDist, limits, gateway = defaultGateway(),
-  assistant = defaultAssistant(), assistantLimit,
+  assistant = defaultAssistant(), aiLimits,
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -79,7 +79,7 @@ export function createApp(db, {
   api.use(financesRoutes(db));
   api.use(notificationsRoutes(db));
   api.use(adminRoutes(db));
-  api.use(assistantRoutes(db, { ask: assistant, ...(assistantLimit && { limit: assistantLimit }) }));
+  api.use(assistantRoutes(db, { assistant, ...(aiLimits && { limits: aiLimits }) }));
   api.use(() => { throw notFound(); });
   api.use(apiErrorHandler);
   app.use('/api', api);

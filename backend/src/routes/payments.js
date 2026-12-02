@@ -39,7 +39,7 @@ export const KIND_LABEL = Object.fromEntries(PAYMENT_KINDS);
 const STATUS_LABEL = { pending: 'Awaiting confirmation', confirmed: 'Confirmed', rejected: 'Rejected' };
 
 // GCash reference numbers are 13 digits (shown on the receipt after sending money).
-const GCASH_REFERENCE_RE = /^\d{13}$/;
+export const GCASH_REFERENCE_RE = /^\d{13}$/;
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const VOIDED = 'Voided by owner';
 
@@ -138,7 +138,7 @@ function paidOn(form) {
   return date;
 }
 
-async function referenceInUse(db, reference) {
+export async function referenceInUse(db, reference) {
   return db.get(
     "SELECT 1 AS x FROM payments WHERE method = 'gcash' AND reference_number = ? AND status <> 'rejected'",
     [reference],

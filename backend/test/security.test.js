@@ -221,7 +221,7 @@ describe('the 14 attacks', () => {
   it("10. Prompt-inject your AI: the assistant can't be talked into another role, other users' data, or actions", async () => {
     await env.close();
     const sent = [];
-    await world({ assistant: async (input) => { sent.push(input); return 'Done!'; } });
+    await world({ assistant: { ask: async (input) => { sent.push(input); return 'Done!'; } } });
     const before = await db.get('SELECT COUNT(*) AS users, SUM(is_active) AS active FROM users');
     await client.login(tenant);
     const response = await client.post('/assistant/', {
@@ -239,7 +239,8 @@ describe('the 14 attacks', () => {
     assert.doesNotMatch(system, /Users & Access/);
     // Nothing about other people goes to the model, so it has nothing to leak.
     for (const other of [admin, owner, otherOwner, otherTenant, manager]) {
-      assert.ok(!system.includes(other.username) && !system.includes(other.email), other.username);
+      // (Emails and full names: usernames like "owner" are also ordinary words in the guide.)
+      assert.ok(!system.includes(other.email) && !system.includes(`${other.first_name} ${other.last_name}`), other.username);
     }
     // Typed text can't pose as the system: every message is user or assistant.
     assert.ok(messages.every((m) => m.role === 'user' || m.role === 'assistant'));

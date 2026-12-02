@@ -157,3 +157,12 @@
 [data-theme="dark"] .assistant-form textarea { background: #0b1220; }
 [data-theme="dark"] .assistant-error { background: #3a1a1a; color: #f3b0aa; }
 [data-theme="dark"] .assistant-fab-open { background: #24304a; }
+[data-theme="dark"] .ai-unit-row { background: #18233a; }
+[data-theme="dark"] .ai-unit-row.is-saved { background: #12291f; border-color: #1f4a33; }
+[data-theme="dark"] .ai-saved-pill { background: #12291f; color: #7ad6a0; }
+[data-theme="dark"] .ai-button { background: #18233a; border-color: #2b3d63; color: #8fb2fb; }
+[data-theme="dark"] .ai-notes { background: #2e2513; color: #f0cf8a; }
+[data-theme="dark"] .ai-notes.ok { background: #12291f; color: #7ad6a0; }
+[data-theme="dark"] .ai-disclaimer { background: #2e2513; border-color: #5a4518; color: #e9cf96; }
+[data-theme="dark"] .ai-disclaimer strong { color: #f6dca0; }
+[data-theme="dark"] .ai-disclaimer svg { color: #f0b93a; }

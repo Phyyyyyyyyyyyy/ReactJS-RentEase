@@ -224,3 +224,13 @@ export function UnitTerms({ unit }) {
     </span>
   );
 }
+
+/** Reminder shown wherever the AI fills something in: it can be wrong, so the user must check it. */
+export function AiDisclaimer({ children, className = '' }) {
+  return (
+    <div className={`ai-disclaimer ${className}`} role="note">
+      <Icon name="alert" size={18} />
+      <div><strong>AI-generated. Please double-check.</strong> {children}</div>
+    </div>
+  );
+}

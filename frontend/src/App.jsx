@@ -15,6 +15,7 @@ import OwnerApplications from './pages/owner/OwnerApplications';
 import OwnerPayments from './pages/owner/OwnerPayments';
 import OwnerTenancy from './pages/owner/OwnerTenancy';
 import PropertyFormPage from './pages/owner/PropertyForm';
+import PropertyImport from './pages/owner/PropertyImport';
 import PropertyList from './pages/owner/PropertyList';
 import PropertyManage from './pages/owner/PropertyManage';
 import { UnitCreate, UnitEdit } from './pages/owner/UnitForm';
@@ -90,6 +91,7 @@ export default function App() {
         {/* Property owner (and Property Manager, for the properties they manage) */}
         <Route path="/owner/properties" element={role(['owner', 'manager'], <PropertyList />)} />
         <Route path="/owner/properties/new" element={role(['owner'], <PropertyFormPage />)} />
+        <Route path="/owner/properties/import" element={role(['owner'], <PropertyImport />)} />
         <Route path="/owner/properties/:id" element={role(['owner', 'manager'], <PropertyManage />)} />
         <Route path="/owner/properties/:id/edit" element={role(['owner'], <PropertyFormPage />)} />
         <Route path="/owner/properties/:propertyId/units/new" element={role(['owner'], <UnitCreate />)} />

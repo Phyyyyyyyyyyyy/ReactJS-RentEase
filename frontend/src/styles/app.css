@@ -78,3 +78,25 @@ img.profile-avatar-large { object-fit: cover; }
   .assistant-fab { right: 14px; bottom: 14px; }
   .assistant-panel { right: 8px; left: 8px; bottom: 78px; width: auto; height: calc(100vh - 100px); }
 }
+
+/* AI: create a property from a file (PropertyImport.jsx), read a GCash receipt (GCashPay.jsx) */
+.ai-unit-list { display: grid; gap: 10px; }
+.ai-unit-row { display: grid; grid-template-columns: minmax(140px,1.6fr) repeat(3, minmax(70px,.8fr)) minmax(110px,1.1fr) 40px; gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafbfd; }
+.ai-unit-row.is-saved { background: #f2fbf5; border-color: #cbead6; }
+.ai-unit-actions { display: flex; align-items: center; justify-content: center; padding-top: 22px; }
+.ai-unit-error { grid-column: 1 / -1; margin: 0; }
+.ai-saved-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; background: #e3f6ea; color: #1d7a43; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.ai-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #c9d8fb; background: #eef3ff; color: var(--blue-dark); border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ai-button:hover { border-color: var(--blue); }
+.ai-button:disabled { opacity: .7; cursor: wait; }
+.ai-notes { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff8e8; color: #7a5514; font-size: 12px; line-height: 1.5; }
+.ai-notes ul { margin: 4px 0 0; padding-left: 18px; }
+.ai-notes.ok { background: #f2fbf5; color: #1d7a43; }
+@media (max-width: 850px) {
+  .ai-unit-row { grid-template-columns: 1fr 1fr; }
+  .ai-unit-row > label:first-child { grid-column: 1 / -1; }
+  .ai-unit-actions { justify-content: flex-end; padding-top: 0; }
+}
+.ai-disclaimer { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border: 1px solid #f3d38a; border-radius: 11px; background: #fff8e6; color: #6f4e0e; font-size: 12.5px; line-height: 1.55; }
+.ai-disclaimer svg { flex-shrink: 0; margin-top: 1px; color: #c98a06; }
+.ai-disclaimer strong { color: #5a3e06; }

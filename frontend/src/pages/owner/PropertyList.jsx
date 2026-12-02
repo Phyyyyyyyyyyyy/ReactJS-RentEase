@@ -4,21 +4,30 @@ import Icon from '../../components/Icon';
 import { CARD_GRADIENTS, EmptyState, LoadError, PageHeader, PageSkeleton, PingDot } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useApi } from '../../hooks/useApi';
+import { useAssistantEnabled } from '../../hooks/useAssistantEnabled';
 
 export default function PropertyList() {
   const { user } = useAuth();
   const isOwner = user.role === 'owner';
   usePageTitle(isOwner ? 'My Properties' : 'Managed Properties', isOwner ? 'My properties' : 'Managed properties');
   const { data, error } = useApi('/owner/properties/');
+  const aiEnabled = useAssistantEnabled();
 
   return (
     <div className="grid gap-6">
       <PageHeader eyebrow={isOwner ? 'Property owner' : 'Property manager'} title={isOwner ? 'My properties' : 'Managed properties'}
         text={isOwner ? "Add your rentals and their units. Properties with a vacant unit appear in tenants' search."
           : 'The properties their owners assigned to you. You review their applications and rent payments.'}>
-        {isOwner && <Link to="/owner/properties/new" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">
-          <Icon name="building" size={16} />Add property
-        </Link>}
+        {isOwner && (
+          <div className="flex flex-wrap items-center gap-2">
+            {aiEnabled && <Link to="/owner/properties/import" className="ai-button no-underline py-2.5">
+              <Icon name="file" size={16} />Create from a file (AI)
+            </Link>}
+            <Link to="/owner/properties/new" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">
+              <Icon name="building" size={16} />Add property
+            </Link>
+          </div>
+        )}
       </PageHeader>
 
       {error && <LoadError error={error} />}

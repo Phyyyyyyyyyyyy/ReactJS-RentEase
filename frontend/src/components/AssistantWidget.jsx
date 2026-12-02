@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useAssistantEnabled } from '../hooks/useAssistantEnabled';
 import { api } from '../lib/api';
 import Icon from './Icon';
 import { Spinner } from './ui';
@@ -23,7 +24,7 @@ function formatReply(text) {
  */
 export default function AssistantWidget() {
   const { user } = useAuth();
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useAssistantEnabled();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
@@ -31,13 +32,6 @@ export default function AssistantWidget() {
   const [error, setError] = useState('');
   const listRef = useRef(null);
   const inputRef = useRef(null);
-
-  // Show the button only if the server has the assistant set up.
-  useEffect(() => {
-    let active = true;
-    api('/assistant/').then((data) => active && setEnabled(Boolean(data?.enabled))).catch(() => {});
-    return () => { active = false; };
-  }, []);
 
   // A different user signed in: start a fresh conversation.
   useEffect(() => { setMessages([]); setError(''); }, [user?.id]);
@@ -128,7 +122,7 @@ export default function AssistantWidget() {
               <Icon name="send" size={16} />
             </button>
           </form>
-          <p className="assistant-note">AI answers can be wrong. It explains how to use the app and can’t change anything.</p>
+          <p className="assistant-note"><strong>AI can make mistakes.</strong> Double-check important details on the actual page. The assistant only explains; it can’t change anything.</p>
         </section>
       )}
     </>
