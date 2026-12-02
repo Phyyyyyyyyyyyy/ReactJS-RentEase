@@ -180,7 +180,7 @@ Once approved, the tenant is billed from the lease start (move-in, never before 
 
 All endpoints are under `/api/`, in [`backend/src/routes/`](backend/src/routes/). Errors from form validation come back as `400 {"message": "...", "errors": {"field": ["..."]}}`.
 
-
+//
 # RentEase (React Version)
 
 A rental property management application built with React.
@@ -201,6 +201,6 @@ A rental property management application built with React.
 - Node.js
 - Express.js
 
-
+//
 
 _Last updated: December 2026._
