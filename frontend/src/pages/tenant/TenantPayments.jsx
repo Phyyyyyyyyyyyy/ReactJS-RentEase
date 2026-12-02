@@ -93,13 +93,15 @@ function LedgerCard({ ledger }) {
         </div>
         {(balance || ledger.active) && (
           <div className="flex flex-wrap gap-2">
-            <Link to={`/payments/${t.id}/online`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 transition hover:bg-brand-dark">
-              <Icon name="phone" size={16} />Pay online
-            </Link>
             {owner.accepts_gcash && (
-              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline transition hover:bg-slate-50">
-                Sent GCash already? Add the reference
+              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 transition hover:bg-brand-dark">
+                <Icon name="phone" size={16} />Pay with GCash
               </Link>
+            )}
+            {!owner.accepts_gcash && (
+              <p className="m-0 self-center text-sm text-slate-500">
+                This owner has not set up GCash yet. Pay in person and ask them to record it here.
+              </p>
             )}
           </div>
         )}

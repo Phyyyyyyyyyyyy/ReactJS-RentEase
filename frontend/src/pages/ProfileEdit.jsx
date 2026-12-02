@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { usePageTitle } from '../components/AppLayout';
 import { BusyButton, Field, FormErrors } from '../components/ui';
@@ -10,19 +10,39 @@ import { ProfileCard } from './Profile';
 
 /** Current file plus a "Clear" checkbox (sent as `<name>-clear`). */
 function FileField({ label, current, name, form, help, accept = 'image/*' }) {
+  const inputRef = useRef(null);
+  const clearName = `${name}-clear`;
+
+  const onFileChange = (event) => {
+    const file = event.target.files[0] || null;
+    form.setValue(name, file);
+    // A selected replacement should take precedence over the clear checkbox.
+    if (file) form.setValue(clearName, false);
+  };
+
+  const onClearChange = (event) => {
+    const checked = event.target.checked;
+    if (checked) {
+      // Clearing the current image also removes any replacement selected above.
+      if (inputRef.current) inputRef.current.value = '';
+      form.setValue(name, null);
+    }
+    form.setValue(clearName, checked);
+  };
+
   return (
     <Field label={label} optional help={help} error={form.errors[name]}>
       {current && (
         <span className="flex flex-wrap items-center gap-3 text-xs font-normal text-slate-500">
           <span>Currently: <a href={current} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand">{current.split('/').pop()}</a></span>
           <span className="inline-flex items-center gap-1.5">
-            <input type="checkbox" className="!w-auto" checked={Boolean(form.values[`${name}-clear`])}
-              onChange={(e) => form.setValue(`${name}-clear`, e.target.checked)} />
+            <input type="checkbox" className="!w-auto" checked={Boolean(form.values[clearName])}
+              onChange={onClearChange} />
             Clear
           </span>
         </span>
       )}
-      <input {...form.bindFile(name)} accept={accept} />
+      <input {...form.bindFile(name)} ref={inputRef} onChange={onFileChange} accept={accept} />
     </Field>
   );
 }
