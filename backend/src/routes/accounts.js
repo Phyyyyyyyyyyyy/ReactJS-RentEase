@@ -275,7 +275,7 @@ export async function count(db, sql, params = []) {
 }
 
 /** GCash payments waiting for confirmation on properties the user owns or manages. */
-function countPendingPayments(db, userId) {
+export function countPendingPayments(db, userId) {
   return count(db, `SELECT COUNT(*) AS n FROM payments pay JOIN applications a ON a.id = pay.tenancy_id
     JOIN units u ON u.id = a.unit_id JOIN properties p ON p.id = u.property_id
     WHERE ${RUNS('p')} AND pay.status = 'pending'`, [userId, userId]);

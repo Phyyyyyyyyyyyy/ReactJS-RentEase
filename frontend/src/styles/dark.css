@@ -148,3 +148,12 @@
 [data-theme="dark"] .modal-header { border-bottom-color: #1e2a44; }
 [data-theme="dark"] .empty-state h3 { color: #c6cedb; }
 [data-theme="dark"] .empty-state svg { color: #4a5874; }
+
+/* Help assistant */
+[data-theme="dark"] .assistant-panel { background: var(--surface); box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+[data-theme="dark"] .assistant-intro p { color: #c4cddc; }
+[data-theme="dark"] .assistant-suggestions button { background: #18233a; color: #8fb2fb; }
+[data-theme="dark"] .assistant-bubble.from-bot { background: #18233a; color: #dbe1ea; }
+[data-theme="dark"] .assistant-form textarea { background: #0b1220; }
+[data-theme="dark"] .assistant-error { background: #3a1a1a; color: #f3b0aa; }
+[data-theme="dark"] .assistant-fab-open { background: #24304a; }

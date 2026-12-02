@@ -56,6 +56,10 @@ export const config = {
   // (useful where there's no shell to run `npm run seed`, like Render's free plan).
   seedDemoData: flag(process.env.SEED_DEMO_DATA),
 
+  // Help assistant (Google Gemini, free tier). Without GEMINI_API_KEY the assistant is turned off.
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  assistantModel: process.env.ASSISTANT_MODEL || 'gemini-3.5-flash-lite',
+
   mediaDir: process.env.MEDIA_DIR || path.join(BACKEND_DIR, 'media'),
   frontendDist: path.resolve(BACKEND_DIR, '..', 'frontend', 'dist'),
 };

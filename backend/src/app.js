@@ -10,6 +10,8 @@ import { config } from './config.js';
 import { csrfProtection, loadUser } from './lib/auth.js';
 import { apiErrorHandler, notFound } from './lib/http.js';
 import accountsRoutes, { DEFAULT_LIMITS } from './routes/accounts.js';
+import { defaultAssistant } from './assistant.js';
+import assistantRoutes from './routes/assistant.js';
 import { defaultGateway } from './gcash.js';
 import adminRoutes from './routes/admin.js';
 import referralsRoutes from './routes/referrals.js';
@@ -44,6 +46,7 @@ function contentSecurityPolicy(html) {
 
 export function createApp(db, {
   mediaDir = config.mediaDir, frontendDist = config.frontendDist, limits, gateway = defaultGateway(),
+  assistant = defaultAssistant(), assistantLimit,
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -76,6 +79,7 @@ export function createApp(db, {
   api.use(financesRoutes(db));
   api.use(notificationsRoutes(db));
   api.use(adminRoutes(db));
+  api.use(assistantRoutes(db, { ask: assistant, ...(assistantLimit && { limit: assistantLimit }) }));
   api.use(() => { throw notFound(); });
   api.use(apiErrorHandler);
   app.use('/api', api);
