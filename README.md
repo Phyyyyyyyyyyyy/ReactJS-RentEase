@@ -184,22 +184,8 @@ All endpoints are under `/api/`, in [`backend/src/routes/`](backend/src/routes/)
 # RentEase (React Version)
 
 A rental property management application built with React.
-
 ## Features
-
-- Owner property management
-- Property and unit listings
-- Tenant applications
-- Monthly rent payments through GCash
-- Payment confirmation by owners
-
 ## Technologies Used
-
-- React.js
-- Vite
-- Tailwind CSS
-- Node.js
-- Express.js
 
 //
 
