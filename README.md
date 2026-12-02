@@ -179,3 +179,5 @@ Once approved, the tenant is billed from the lease start (move-in, never before 
 ## API overview
 
 All endpoints are under `/api/`, in [`backend/src/routes/`](backend/src/routes/). Errors from form validation come back as `400 {"message": "...", "errors": {"field": ["..."]}}`.
+
+_Last updated: December 2026._
