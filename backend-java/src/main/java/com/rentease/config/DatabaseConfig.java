@@ -39,7 +39,7 @@ public class DatabaseConfig {
     /** Every setting name, for tests that set one with a `rentease.env.NAME` property. */
     static final java.util.List<String> SETTINGS = java.util.List.of(
         "RENDER", "DEBUG", "HOST", "PORT", "CSRF_TRUSTED_ORIGINS", "COOKIE_SECURE", "TRUST_PROXY", "SEED_DEMO_DATA",
-        "SUPABASE_URL", "SUPABASE_SERVICE_KEY", "SUPABASE_BUCKET", "MEDIA_DIR", "FRONTEND_DIST");
+        "SUPABASE_URL", "SUPABASE_SERVICE_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_BUCKET", "MEDIA_DIR", "FRONTEND_DIST");
 
     /**
      * The settings. Tests (rentease.test-database=true) never read the real environment or .env

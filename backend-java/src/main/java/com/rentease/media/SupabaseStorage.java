@@ -22,8 +22,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Images kept in a private Supabase Storage bucket (created on first use if it doesn't exist),
- * through Supabase's Storage REST API with the service key. The bucket stays private: images
- * are fetched here and sent on by MediaController.
+ * through Supabase's Storage REST API with a server key: a secret key (sb_secret_...) or the
+ * legacy service_role key. The bucket stays private: images are fetched here and sent on by
+ * MediaController.
  */
 public class SupabaseStorage implements MediaStorage {
     private static final Logger log = LoggerFactory.getLogger(SupabaseStorage.class);
@@ -49,8 +50,16 @@ public class SupabaseStorage implements MediaStorage {
     }
 
     private HttpRequest.Builder request(String path) {
-        return HttpRequest.newBuilder(URI.create(api + path)).timeout(Duration.ofSeconds(30))
-            .header("Authorization", "Bearer " + key).header("apikey", key);
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(api + path))
+            .timeout(Duration.ofSeconds(30)).header("apikey", key);
+        // Supabase rejects the newer sb_secret_ keys as a Bearer token: they go in apikey alone.
+        // Only the legacy service_role key is a JWT, and that one is also sent as Bearer.
+        return isJwt(key) ? builder.header("Authorization", "Bearer " + key) : builder;
+    }
+
+    /** A legacy Supabase key: a JWT, three base64url parts whose header starts with "eyJ". */
+    static boolean isJwt(String key) {
+        return key.startsWith("eyJ") && key.split("\\.", -1).length == 3;
     }
 
     private static String encodePath(String relative) {

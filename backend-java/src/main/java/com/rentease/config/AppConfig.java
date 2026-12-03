@@ -65,7 +65,8 @@ public final class AppConfig {
         trustProxy = intOr(get("TRUST_PROXY"), onRender ? 1 : 0);
         seedDemoData = flag(get("SEED_DEMO_DATA"), false);
         supabaseUrl = or(get("SUPABASE_URL"), "");
-        supabaseServiceKey = or(get("SUPABASE_SERVICE_KEY"), "");
+        // SUPABASE_SECRET_KEY is the name Supabase's dashboard now gives the sb_secret_ key.
+        supabaseServiceKey = or(get("SUPABASE_SERVICE_KEY"), or(get("SUPABASE_SECRET_KEY"), ""));
         supabaseBucket = or(get("SUPABASE_BUCKET"), "rentease-media");
         mediaDir = path(get("MEDIA_DIR"), backendDir.resolve("media"));
         frontendDist = path(get("FRONTEND_DIST"), backendDir.resolve("..").resolve("frontend").resolve("dist").normalize());

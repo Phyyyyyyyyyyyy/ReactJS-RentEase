@@ -52,10 +52,14 @@ class StorageTest extends ApiTest {
         FAKE.start();
     }
 
+    /** A made-up key in the format of Supabase's secret keys (not a JWT). */
+    static final String KEY = "sb_secret_fakeTestKey_0123456789";
+
     @DynamicPropertySource
     static void supabase(DynamicPropertyRegistry registry) {
         registry.add("rentease.env.SUPABASE_URL", () -> "http://127.0.0.1:" + FAKE.getAddress().getPort());
-        registry.add("rentease.env.SUPABASE_SERVICE_KEY", () -> "secret");
+        // The name Supabase's dashboard gives this key; SUPABASE_SERVICE_KEY works too.
+        registry.add("rentease.env.SUPABASE_SECRET_KEY", () -> KEY);
         registry.add("rentease.env.SUPABASE_BUCKET", () -> "media");
     }
 
@@ -64,6 +68,15 @@ class StorageTest extends ApiTest {
         String method = ex.getRequestMethod();
         String route = ex.getRequestURI().getPath().replaceFirst("^/storage/v1", "");
         CALLS.add(method + " " + route);
+        // Like Supabase: a secret key belongs in apikey, and is refused as a Bearer token.
+        if (!KEY.equals(ex.getRequestHeaders().getFirst("apikey"))) {
+            reply(ex, 401, "application/json", "{\"message\":\"Invalid API key\"}".getBytes());
+            return;
+        }
+        if (ex.getRequestHeaders().containsKey("Authorization")) {
+            reply(ex, 403, "application/json", "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"Invalid Compact JWS\"}".getBytes());
+            return;
+        }
         byte[] body;
         try (InputStream in = ex.getRequestBody()) {
             body = in.readAllBytes();
