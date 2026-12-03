@@ -64,9 +64,22 @@ export function Messages() {
     <div className="messages">
       {messages.map((m) => (
         <div key={m.id} className={`form-alert ${m.type === 'error' ? 'error' : m.type === 'success' ? 'success' : 'info'}`}
-          role="alert">{m.text}</div>
+          role="alert">
+          {m.type === 'success' && <SuccessMark />}
+          <span>{m.text}</span>
+        </div>
       ))}
     </div>
+  );
+}
+
+/** The check mark on a success message; it draws itself (see motion.css). */
+function SuccessMark() {
+  return (
+    <svg className="alert-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16" />
+      <path d="M7 12.5l3.2 3.2L17 9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

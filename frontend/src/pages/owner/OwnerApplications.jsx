@@ -13,7 +13,7 @@ export default function OwnerApplications() {
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || 'pending';
   const { data, error, reload } = useApi(`/owner/applications/?status=${status}`);
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
 
   const decide = (app, decision) => {
     const question = decision === 'approve'
@@ -38,7 +38,7 @@ export default function OwnerApplications() {
             onChange={(value) => setParams({ status: value })} />
           <section className="grid gap-3">
             {data.applications.map((app) => (
-              <article key={app.id} className="grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center">
+              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(app.id) ? ' row-done' : ''}`}>
                 <div className="flex min-w-0 gap-4">
                   <Avatar user={app.tenant} />
                   <div className="min-w-0">

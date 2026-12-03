@@ -12,6 +12,7 @@
 @import "./styles/styles.css" layer(components);
 @import "./styles/app.css" layer(components);
 @import "./styles/dark.css" layer(components);
+@import "./styles/motion.css" layer(components);
 
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 

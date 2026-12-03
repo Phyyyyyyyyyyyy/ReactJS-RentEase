@@ -11,7 +11,7 @@ import { formatDate, peso, plural, positive } from '../../lib/format';
 export default function TenantPayments() {
   usePageTitle('Rent & Payments', 'Rent & payments');
   const { data, error, reload } = useApi('/payments/');
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
 
   const cancel = (p) => run(`cancel-${p.id}`, `/payments/submissions/${p.id}/cancel/`, {
     confirm: 'Cancel this GCash submission?', onDone: reload,
@@ -39,7 +39,7 @@ export default function TenantPayments() {
               <h2 className="m-0 text-base font-bold text-slate-900">Payment history</h2>
               <ul className="m-0 mt-3 grid list-none gap-0 p-0">
                 {data.history.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3 last:border-0">
+                  <li key={p.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3 last:border-0${justDone(p.id) ? ' row-done' : ''}`}>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <strong className="text-sm text-slate-900">{peso(p.amount)}</strong>

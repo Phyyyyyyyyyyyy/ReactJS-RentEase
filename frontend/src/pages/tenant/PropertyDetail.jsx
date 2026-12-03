@@ -103,6 +103,11 @@ function PropertyDetailView({ data }) {
               );
             })}
             {units.length === 0 && <p className="m-0 py-8 text-center text-sm text-slate-400">This property has no units listed yet.</p>}
+            {units.length > 0 && !data.can_apply && (
+              <p className="m-0 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
+                All units here are occupied right now, so you can't apply yet. It will show as vacant in Browse when a unit frees up.
+              </p>
+            )}
             {errors.unit?.map((m) => <p key={m} className="m-0 text-xs font-medium text-red-600">{m}</p>)}
           </div>
         </section>

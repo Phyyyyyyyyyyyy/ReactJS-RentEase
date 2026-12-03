@@ -1,3 +1,4 @@
+import CountUp from './CountUp';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import Icon from './Icon';
@@ -22,7 +23,7 @@ export function StatCard({ icon, label, value, note, ping }) {
     <div className="stat-card relative">
       {ping && <PingDot className="!absolute top-3 right-3" label={ping} />}
       <div className="stat-icon"><Icon name={icon} /></div>
-      <div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>
+      <div><span>{label}</span><strong>{typeof value === 'number' ? <CountUp value={value} /> : value}</strong><small>{note}</small></div>
     </div>
   );
 }

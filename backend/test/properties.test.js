@@ -49,8 +49,18 @@ describe('browse', () => {
     return new Set(response.json.properties.map((p) => p.name));
   };
 
-  it('lists only properties with a vacant unit', async () => {
-    assert.deepEqual(await names(), new Set(['Lahug Apartments', 'Mabolo Studios']));
+  it('lists every property with units, vacant ones first and fully occupied ones marked', async () => {
+    const { json } = await client.get('/browse/');
+    assert.deepEqual(json.properties.map((p) => [p.name, p.vacant_count, p.unit_count]),
+      [['Lahug Apartments', 1, 2], ['Mabolo Studios', 1, 1], ['Full House', 0, 1]]);
+    // A property with no units at all isn't listed.
+    await makeProperty(db, owner, { name: 'Empty Lot', address: 'Talamban' });
+    assert.ok(!(await names()).has('Empty Lot'));
+  });
+
+  it('can show only properties with a vacant unit', async () => {
+    assert.deepEqual(await names({ available: '1' }), new Set(['Lahug Apartments', 'Mabolo Studios']));
+    assert.deepEqual(await names({ available: '1', type: 'house' }), new Set());
   });
 
   it('searches and filters by type and maximum rent', async () => {
@@ -59,11 +69,12 @@ describe('browse', () => {
     assert.deepEqual(await names({ q: '100%' }), new Set());
     assert.deepEqual(await names({ type: 'apartment' }), new Set(['Lahug Apartments']));
     assert.deepEqual(await names({ max_rent: '10000' }), new Set(['Lahug Apartments']));
+    assert.deepEqual(await names({ max_rent: '20000' }), new Set(['Lahug Apartments', 'Mabolo Studios', 'Full House']));
     assert.deepEqual(await names({ max_rent: '1000' }), new Set());
   });
 
   it('ignores an invalid maximum rent', async () => {
-    assert.deepEqual(await names({ max_rent: 'abc' }), new Set(['Lahug Apartments', 'Mabolo Studios']));
+    assert.deepEqual(await names({ max_rent: 'abc' }), new Set(['Lahug Apartments', 'Mabolo Studios', 'Full House']));
     assert.equal((await client.get('/browse/', { max_rent: 'abc' })).json.invalid_filter, true);
   });
 
@@ -71,6 +82,18 @@ describe('browse', () => {
     const { json } = await client.get('/browse/');
     const listing = json.properties.find((p) => p.name === 'Lahug Apartments');
     assert.deepEqual([listing.vacant_count, listing.min_rent, listing.amenity_list], [1, '8500.00', ['Wi-Fi', 'Parking']]);
+    // Starting rent counts only vacant units (102 at 9,000 is occupied); with none vacant, the cheapest unit.
+    await makeUnit(db, apt, { name: '103', rent: 5000, status: 'occupied' });
+    const again = (await client.get('/browse/')).json.properties;
+    assert.equal(again.find((p) => p.name === 'Lahug Apartments').min_rent, '8500.00');
+    assert.equal(again.find((p) => p.name === 'Full House').min_rent, '20000.00');
+  });
+
+  it('opens a fully occupied property, but nothing can be applied for', async () => {
+    const full = (await client.get('/browse/')).json.properties.find((p) => p.name === 'Full House');
+    const { json } = await client.get(`/browse/${full.id}/`);
+    assert.equal(json.can_apply, false);
+    assert.deepEqual(json.units.map((u) => u.is_vacant), [false]);
   });
 });
 
