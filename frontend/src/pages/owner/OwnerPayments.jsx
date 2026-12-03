@@ -42,10 +42,10 @@ export default function OwnerPayments() {
       {data && (
         <>
           {!data.gcash_ready && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-4 text-sm text-accent-700">
               <Icon name="phone" size={20} />
               <span className="flex-1"><strong>Add your GCash number</strong> so tenants can pay you through GCash. Until then they can only pay in person.</span>
-              <Link to="/profile/edit#gcash" className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-amber-700">Set up GCash</Link>
+              <Link to="/profile/edit#gcash" className="rounded-lg bg-accent-700 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-[#7a470c]">Set up GCash</Link>
             </div>
           )}
 
@@ -56,7 +56,7 @@ export default function OwnerPayments() {
               </h2>
               <p className="m-0 -mt-1 text-xs text-slate-500">Check each reference number and amount in your GCash transaction history before you confirm it.</p>
               {data.pending.map((p) => (
-                <article key={p.id} className={`grid gap-4 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
+                <article key={p.id} className={`grid gap-4 rounded-2xl border border-accent-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
                   <div className="flex min-w-0 gap-4">
                     <Avatar user={p.tenancy.tenant} />
                     <div className="min-w-0">
@@ -128,8 +128,8 @@ function TenantRow({ ledger: l }) {
   let thisMonth = '—';
   if (l.current) {
     thisMonth = l.current.state === 'paid' ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Paid</span>
-      : l.current.state === 'partial' ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Partly paid</span>
-        : <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(l.current.due_date, 'M j')}</span>;
+      : l.current.state === 'partial' ? <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Partly paid</span>
+        : <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(l.current.due_date, 'M j')}</span>;
   } else if (l.active) {
     thisMonth = <span className="text-xs">Starts {formatDate(t.tenancy_start, 'M j')}</span>;
   }
@@ -155,7 +155,7 @@ function TenantRow({ ledger: l }) {
         ) : (
           <span className="text-xs font-bold text-emerald-700">Paid up</span>
         )}
-        {l.pending_count > 0 && <><br /><span className="text-[11px] font-bold text-amber-700">{peso(l.pending_total)} to confirm</span></>}
+        {l.pending_count > 0 && <><br /><span className="text-[11px] font-bold text-accent-700">{peso(l.pending_total)} to confirm</span></>}
       </td>
       <td className="py-3 text-right">
         <Link to={`/owner/payments/tenancy/${t.id}`} className="whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-brand-dark">Record / view</Link>

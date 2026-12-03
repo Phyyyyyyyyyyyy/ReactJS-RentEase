@@ -94,7 +94,7 @@ function LedgerCard({ ledger }) {
         {(balance || ledger.active) && (
           <div className="flex flex-wrap gap-2">
             {owner.accepts_gcash && (
-              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 transition hover:bg-brand-dark">
+              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 transition hover:bg-brand-dark">
                 <Icon name="phone" size={16} />Pay with GCash
               </Link>
             )}
@@ -110,7 +110,7 @@ function LedgerCard({ ledger }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={`rounded-xl ${balanceTone(ledger)} p-4`}>
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Balance due</span>
-          <strong className={`mt-1 block text-2xl font-bold ${overdue ? 'text-red-700' : balance ? 'text-amber-800' : 'text-emerald-700'}`}>{peso(ledger.balance)}</strong>
+          <strong className={`mt-1 block text-2xl font-bold ${overdue ? 'text-red-700' : balance ? 'text-accent-700' : 'text-emerald-700'}`}>{peso(ledger.balance)}</strong>
           <small className="text-xs text-slate-500">
             {overdue ? `${peso(ledger.overdue)} overdue` : balance ? `due ${formatDate(ledger.current?.due_date, 'F j')}` : "You're all paid up"}
           </small>
@@ -135,7 +135,7 @@ function LedgerCard({ ledger }) {
           {ledger.pending_count > 0 ? (
             <>
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Awaiting confirmation</span>
-              <strong className="mt-1 block text-2xl font-bold text-amber-700">{peso(ledger.pending_total)}</strong>
+              <strong className="mt-1 block text-2xl font-bold text-accent-700">{peso(ledger.pending_total)}</strong>
               <small className="text-xs text-slate-500">{ledger.pending_count} GCash payment{plural(ledger.pending_count)} for the owner to check</small>
             </>
           ) : (

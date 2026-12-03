@@ -20,7 +20,7 @@ export default function MyApplications() {
   return (
     <div className="grid gap-6">
       <PageHeader eyebrow="Rental applications" title="My applications" text="Track the status of every unit you've applied for.">
-        <Link to="/browse" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">
+        <Link to="/browse" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">
           <Icon name="search" size={16} />Find more rentals
         </Link>
       </PageHeader>
@@ -34,7 +34,7 @@ export default function MyApplications() {
           <section className="grid gap-3">
             {data.applications.map((app) => (
               <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-[48px_1fr_auto] sm:items-center${justDone(app.id) ? ' row-done' : ''}`}>
-                <div className="hidden h-12 w-12 place-items-center rounded-xl bg-blue-50 text-brand sm:grid"><Icon name="building" size={22} /></div>
+                <div className="hidden h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand sm:grid"><Icon name="building" size={22} /></div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm text-slate-900">{app.unit.property.name} · {app.unit.name}</strong>
@@ -52,7 +52,7 @@ export default function MyApplications() {
                   <Link to={`/browse/${app.unit.property.id}`} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 no-underline hover:bg-slate-50">View property</Link>
                   {app.can_withdraw && (
                     <>
-                      <Link to={`/applications/${app.id}/edit`} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-brand no-underline hover:bg-blue-100">Edit</Link>
+                      <Link to={`/applications/${app.id}/edit`} className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand no-underline hover:bg-brand-100">Edit</Link>
                       <BusyButton type="button" busy={busyKey === `withdraw-${app.id}`} busyText="Withdrawing…" onClick={() => withdraw(app)}
                         className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">
                         Withdraw

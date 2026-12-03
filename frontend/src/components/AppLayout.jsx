@@ -83,7 +83,7 @@ export default function AppLayout() {
         <aside className={`sidebar${menuOpen ? ' sidebar-open' : ''}`}>
           <div className="brand">
             <img className="brand-mark" src={asset('brand/rentease-app-icon.svg')} alt="" width="36" height="36" />
-            <div><strong>RentEase</strong><span>Property Management</span></div>
+            <div><strong>Rent<em>Ease</em></strong><span>Property Management</span></div>
           </div>
           <div className="role-panel">
             <Avatar user={user} />

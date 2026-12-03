@@ -41,7 +41,18 @@
 }
 .row-done { animation: re-done 1.6s ease-out; }
 li.row-done { border-radius: 10px; }
-tr.row-done > td { animation: re-done 1.6s ease-out; }
+/*
+ * Table rows: a <tr> can't show a ring, and a ring on each <td> draws green bars between
+ * the cells. So the row itself doesn't animate; each cell only gets the faint inset tint,
+ * which together reads as one tinted row.
+ */
+@keyframes re-done-cell {
+  0% { box-shadow: inset 0 0 0 999px rgba(16, 185, 129, 0); }
+  18% { box-shadow: inset 0 0 0 999px rgba(16, 185, 129, .10); }
+  100% { box-shadow: inset 0 0 0 999px rgba(16, 185, 129, 0); }
+}
+tr.row-done { animation: none; }
+tr.row-done > td { animation: re-done-cell 1.6s ease-out; }
 
 /* ------------------------------------------------------ flash messages */
 @keyframes re-alert-in {
@@ -70,5 +81,8 @@ button.rounded-xl:active:not(:disabled), a.rounded-xl:active { transform: scale(
   .alert-icon circle, .badge-pop { animation: none !important; }
   .alert-icon path { animation: none !important; stroke-dashoffset: 0; }
   .primary-button, .secondary-button, .danger-button, button.rounded-xl, a.rounded-xl { transition: none; }
-  .primary-button:active, .secondary-button:active, .danger-button:active, button.rounded-xl:active, a.rounded-xl:active { transform: none; }
+  /* Same selectors as the press rule above (with :not(:disabled)), so this one wins. */
+  .primary-button:active:not(:disabled), .secondary-button:active:not(:disabled), .danger-button:active:not(:disabled),
+  button.rounded-xl:active:not(:disabled), a.rounded-xl:active { transform: none; }
+  .primary-button:hover { transform: none; }
 }

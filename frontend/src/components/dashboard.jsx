@@ -18,12 +18,21 @@ export function HeroPanel({ eyebrow, text, role, scope }) {
   );
 }
 
-export function StatCard({ icon, label, value, note, ping }) {
+/**
+ * A number on a dashboard. `attention` turns the card amber ("waiting for you") for
+ * things the signed-in user has to act on; `ping` adds the pinging dot and its label.
+ */
+export function StatCard({ icon, label, value, note, ping, attention }) {
   return (
-    <div className="stat-card relative">
+    <div className={`stat-card relative${attention ? ' stat-attention' : ''}`}>
       {ping && <PingDot className="!absolute top-3 right-3" label={ping} />}
       <div className="stat-icon"><Icon name={icon} /></div>
-      <div><span>{label}</span><strong>{typeof value === 'number' ? <CountUp value={value} /> : value}</strong><small>{note}</small></div>
+      <div>
+        <span>{label}</span>
+        <strong>{typeof value === 'number' ? <CountUp value={value} /> : value}</strong>
+        <small>{note}</small>
+        {attention && <em className="stat-tag">Waiting for you</em>}
+      </div>
     </div>
   );
 }
@@ -48,13 +57,13 @@ export function QuickActions({ eyebrow = 'Quick actions', title, children }) {
 export function AccountPanel() {
   const { user } = useAuth();
   return (
-    <div className="rounded-2xl border border-line bg-white shadow-sm">
+    <div className="rounded-[18px] border border-line bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Your account</span>
           <h2 className="mt-1 text-lg font-bold tracking-tight text-slate-900">Account summary</h2>
         </div>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
           {user.is_active ? 'Active' : 'Inactive'}
         </span>
       </div>
@@ -67,11 +76,11 @@ export function AccountPanel() {
         <dd className="mb-2 font-semibold text-slate-800 sm:mb-0">{user.phone || '—'}</dd>
         <dt className="text-slate-400">Role</dt>
         <dd className="font-semibold text-slate-800">
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-brand-dark">{user.role_display}</span>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-dark ring-1 ring-inset ring-brand-100">{user.role_display}</span>
         </dd>
       </dl>
       <div className="border-t border-slate-100 px-6 py-4">
-        <Link to="/profile/edit" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white no-underline shadow-md shadow-blue-600/20 transition hover:-translate-y-px hover:bg-brand-dark">
+        <Link to="/profile/edit" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white no-underline shadow-md shadow-brand/20 transition hover:-translate-y-px hover:bg-brand-dark">
           Edit profile
         </Link>
       </div>

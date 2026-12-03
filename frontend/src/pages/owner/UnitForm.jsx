@@ -78,7 +78,7 @@ function UnitForm({ property, unit }) {
             <span className="flex flex-wrap gap-2">
               {LISTING_TYPES.map(([value, label]) => (
                 <button key={value} type="button" onClick={() => form.setValue('listing_type', value)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold ${values.listing_type === value ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}>
+                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold ${values.listing_type === value ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300'}`}>
                   {label}
                 </button>
               ))}

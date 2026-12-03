@@ -8,7 +8,7 @@ import { BusyButton, Field } from './ui';
 
 const STATE_STYLE = {
   active: 'bg-emerald-50 text-emerald-700',
-  expired: 'bg-amber-50 text-amber-700',
+  expired: 'bg-accent-50 text-accent-700',
   terminated: 'bg-slate-100 text-slate-600',
 };
 
@@ -95,7 +95,7 @@ export function LeaseManager({ lease, unitName, onChange }) {
         </div>
       </div>
       {lease.status === 'expired' && (
-        <p className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">This lease has ended, so rent is no longer billed. Renew it if the tenant is staying.</p>
+        <p className="m-0 rounded-lg bg-accent-50 px-3 py-2 text-xs text-accent-700">This lease has ended, so rent is no longer billed. Renew it if the tenant is staying.</p>
       )}
       {open === 'renew' && (
         <form className="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4" onSubmit={submitRenew} noValidate>
