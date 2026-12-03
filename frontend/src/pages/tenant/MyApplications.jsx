@@ -11,7 +11,7 @@ export default function MyApplications() {
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || '';
   const { data, error, reload } = useApi(`/applications/${status ? `?status=${status}` : ''}`);
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
 
   const withdraw = (app) => run(`withdraw-${app.id}`, `/applications/${app.id}/withdraw/`, {
     confirm: 'Withdraw this application?', onDone: reload,
@@ -33,7 +33,7 @@ export default function MyApplications() {
             onChange={(value) => setParams(value ? { status: value } : {})} />
           <section className="grid gap-3">
             {data.applications.map((app) => (
-              <article key={app.id} className="grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-[48px_1fr_auto] sm:items-center">
+              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-[48px_1fr_auto] sm:items-center${justDone(app.id) ? ' row-done' : ''}`}>
                 <div className="hidden h-12 w-12 place-items-center rounded-xl bg-blue-50 text-brand sm:grid"><Icon name="building" size={22} /></div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

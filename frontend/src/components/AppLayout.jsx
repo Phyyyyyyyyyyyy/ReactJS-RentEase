@@ -26,7 +26,7 @@ function NotificationBell({ count }) {
     <Link to="/notifications" className="icon-button relative" aria-label={label} title={label}>
       <Icon name="bell" size={18} />
       {count > 0 && (
-        <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+        <span key={count} className="badge-pop absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
           {count > 99 ? '99+' : count}
         </span>
       )}
@@ -135,7 +135,10 @@ export default function AppLayout() {
           <div className="content-area">
             <Messages />
             <ErrorBoundary resetKey={location.pathname}>
-              <Outlet />
+              {/* Keyed by the page's address, so each page plays its entrance once. */}
+              <div key={location.pathname} className="page-enter">
+                <Outlet />
+              </div>
             </ErrorBoundary>
           </div>
         </main>

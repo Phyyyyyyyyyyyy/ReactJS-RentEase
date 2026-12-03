@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useFlash } from '../context/FlashContext';
 import { api } from '../lib/api';
@@ -7,9 +7,14 @@ import { api } from '../lib/api';
  * A one-click request (withdraw, approve, confirm, delete…) with an optional confirm() prompt.
  * Shows the server's message, refreshes the sidebar badges, then calls onDone.
  * `busyKey` tells which button is working, so only that one shows a spinner.
+ * `justDone(id)` is true for a moment after an action on that row succeeded, so the
+ * page can highlight it (class "row-done", see styles/motion.css). Keys look like "confirm-12".
  */
 export function useAction() {
   const [busyKey, setBusyKey] = useState(null);
+  const [doneKey, setDoneKey] = useState(null);
+  const doneTimer = useRef(null);
+  useEffect(() => () => clearTimeout(doneTimer.current), []);
   const inFlight = useRef(false);
   const { notify } = useFlash();
   const { refreshBadges } = useAuth();
@@ -25,6 +30,9 @@ export function useAction() {
       notify('success', data?.message);
       refreshBadges();
       if (onDone) await onDone(data);
+      setDoneKey(key);
+      clearTimeout(doneTimer.current);
+      doneTimer.current = setTimeout(() => setDoneKey(null), 1700);
     } catch (error) {
       notify('error', error.message);
       if (onDone) await onDone(null);
@@ -34,5 +42,6 @@ export function useAction() {
     }
   };
 
-  return { run, busyKey };
+  const justDone = (id) => doneKey !== null && doneKey.endsWith(`-${id}`);
+  return { run, busyKey, justDone };
 }

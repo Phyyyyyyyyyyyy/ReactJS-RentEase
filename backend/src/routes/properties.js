@@ -283,11 +283,18 @@ export default function propertiesRoutes(db) {
       const q = form.text('q', { required: false });
       const type = form.choice('type', PROPERTY_TYPES, { required: false });
       const maxRent = form.integer('max_rent', { required: false, min: 0 });
+      const availableOnly = ['1', 'true', 'on'].includes(String(query.available || ''));
       const invalid = bound && !form.valid;
 
+      // Every property with at least one unit is listed; fully occupied ones are shown
+      // (marked as such) after the ones with a vacancy. "Starts at" is the cheapest
+      // vacant unit, or the cheapest unit when none is vacant.
+      const VACANT = "SUM(CASE WHEN u.status = 'vacant' THEN 1 ELSE 0 END)";
+      const MIN_RENT = "COALESCE(MIN(CASE WHEN u.status = 'vacant' THEN u.monthly_rent END), MIN(u.monthly_rent))";
       const where = [];
       const params = [];
-      let having = '';
+      const having = [];
+      if (availableOnly) having.push(`${VACANT} > 0`);
       if (bound && !invalid) {
         if (q) {
           const like = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -299,16 +306,16 @@ export default function propertiesRoutes(db) {
           params.push(type);
         }
         if (maxRent !== null) {
-          having = ' HAVING MIN(u.monthly_rent) <= ?';
+          having.push(`${MIN_RENT} <= ?`);
           params.push(maxRent * 100);
         }
       }
       const properties = await db.all(
-        `SELECT p.*, COUNT(u.id) AS vacant_count, MIN(u.monthly_rent) AS min_rent
-         FROM properties p JOIN units u ON u.property_id = p.id AND u.status = 'vacant'
+        `SELECT p.*, ${VACANT} AS vacant_count, COUNT(u.id) AS unit_count, ${MIN_RENT} AS min_rent
+         FROM properties p JOIN units u ON u.property_id = p.id
          ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-         GROUP BY p.id${having}
-         ORDER BY p.name, p.id`,
+         GROUP BY p.id${having.length ? ` HAVING ${having.join(' AND ')}` : ''}
+         ORDER BY CASE WHEN ${VACANT} > 0 THEN 0 ELSE 1 END, p.name, p.id`,
         params,
       );
       return { properties: properties.map(propertyJson), invalid_filter: invalid };

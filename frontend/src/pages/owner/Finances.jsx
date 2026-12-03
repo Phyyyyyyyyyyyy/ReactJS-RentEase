@@ -10,6 +10,7 @@ import { useForm } from '../../hooks/useForm';
 import { api } from '../../lib/api';
 import { formatDate, peso, todayInManila } from '../../lib/format';
 import MonthlyChart from './MonthlyChart';
+import CountUp from '../../components/CountUp';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -82,10 +83,10 @@ function Report({ r, changes }) {
   const netTone = Number(r.net) < 0 ? 'text-red-700' : 'text-emerald-700';
   return (
     <>
-      <section className="grid gap-3 sm:grid-cols-3">
-        <Card label="Rent received" value={peso(r.total_income)} note="confirmed payments" tone="text-slate-900" />
-        <Card label="Expenses" value={peso(r.total_expenses)} note="recorded expenses" tone="text-slate-900" />
-        <Card label="Net income" value={peso(r.net)} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
+      <section className="stagger grid gap-3 sm:grid-cols-3">
+        <Card label="Rent received" value={<CountUp value={r.total_income} format={peso} />} note="confirmed payments" tone="text-slate-900" />
+        <Card label="Expenses" value={<CountUp value={r.total_expenses} format={peso} />} note="recorded expenses" tone="text-slate-900" />
+        <Card label="Net income" value={<CountUp value={r.net} format={peso} />} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
       </section>
       <MonthlyChart changes={changes} />
       <section className="panel">

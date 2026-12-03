@@ -13,7 +13,7 @@ export default function OwnerPayments() {
   usePageTitle('Rent Payments', 'Rent payments');
   const { user } = useAuth();
   const { data, error, reload } = useApi('/owner/payments/');
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
   const [reasons, setReasons] = useState({});
 
   const confirmPayment = (p) => run(`confirm-${p.id}`, `/owner/payments/${p.id}/confirm/`, {
@@ -56,7 +56,7 @@ export default function OwnerPayments() {
               </h2>
               <p className="m-0 -mt-1 text-xs text-slate-500">Check each reference number and amount in your GCash transaction history before you confirm it.</p>
               {data.pending.map((p) => (
-                <article key={p.id} className="grid gap-4 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center">
+                <article key={p.id} className={`grid gap-4 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
                   <div className="flex min-w-0 gap-4">
                     <Avatar user={p.tenancy.tenant} />
                     <div className="min-w-0">

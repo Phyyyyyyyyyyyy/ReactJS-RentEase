@@ -24,7 +24,7 @@ export default function PropertyList() {
       {error && <LoadError error={error} />}
       {!data && !error && <PageSkeleton />}
       {data && (data.properties.length ? (
-        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {data.properties.map((p, i) => (
             <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
               <div className={`relative flex h-28 items-end justify-between p-4 text-white ${CARD_GRADIENTS[i % 3]}`}>

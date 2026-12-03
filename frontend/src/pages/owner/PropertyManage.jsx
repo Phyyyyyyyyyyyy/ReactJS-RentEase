@@ -14,7 +14,7 @@ export default function PropertyManage() {
   const { id } = useParams();
   const { data, error, reload } = useApi(`/owner/properties/${id}/`);
   usePageTitle('My Properties', data?.property.name || 'Property');
-  const { busyKey, run } = useAction();
+  const { busyKey, run, justDone } = useAction();
 
   if (error) return <LoadError error={error} />;
   if (!data) return <PageSkeleton />;
@@ -52,7 +52,7 @@ export default function PropertyManage() {
         </div>
         <div className="grid gap-3 p-5">
           {units.map((unit) => (
-            <div key={unit.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 p-4">
+            <div key={unit.id} className={`flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 p-4${justDone(unit.id) ? ' row-done' : ''}`}>
               <div className="min-w-40 flex-1">
                 <strong className="block text-sm text-slate-900">{unit.name}</strong>
                 <span className="block text-xs text-slate-500">{unitSummary(unit)}</span>

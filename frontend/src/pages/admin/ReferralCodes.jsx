@@ -70,7 +70,7 @@ function CreateCode({ roles, onCreated }) {
 
 function CodeList({ codes, onChange }) {
   const { notify } = useFlash();
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
 
   const copy = async (text, what) => {
     try {
@@ -102,7 +102,7 @@ function CodeList({ codes, onChange }) {
           <thead><tr><th>Code</th><th>Creates</th><th>Label</th><th>Accounts</th><th>Status</th><th>Created</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {codes.map((c) => (
-              <tr key={c.id}>
+              <tr key={c.id} className={justDone(c.id) ? 'row-done' : undefined}>
                 <td>
                   <code className="rounded bg-slate-100 px-2 py-1 text-sm font-bold tracking-wider text-slate-900">{c.code}</code>
                   <div className="mt-1.5 flex gap-2 text-xs">

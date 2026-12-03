@@ -29,7 +29,7 @@ function TenancyView({ data, reload }) {
   const { ledger, history } = data;
   const t = ledger.tenancy;
   const { notify } = useFlash();
-  const { run, busyKey } = useAction();
+  const { run, busyKey, justDone } = useAction();
   const amountRef = useRef(null);
   const recordRef = useRef(null);
   const form = useForm({ amount: ledger.suggested_amount, kind: 'monthly', method: 'cash', paid_on: data.today, reference_number: '', note: '' });
@@ -165,7 +165,7 @@ function TenancyView({ data, reload }) {
         {history.length ? (
           <ul className="m-0 mt-3 grid list-none gap-0 p-0">
             {history.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 last:border-0">
+              <li key={p.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 last:border-0${justDone(p.id) ? ' row-done' : ''}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm text-slate-900">{peso(p.amount)}</strong>
