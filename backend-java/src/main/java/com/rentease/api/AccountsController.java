@@ -21,6 +21,7 @@ import com.rentease.db.Row;
 import com.rentease.domain.Billing;
 import com.rentease.domain.Billing.Ledger;
 import com.rentease.domain.Notifications;
+import com.rentease.domain.Payments;
 import com.rentease.domain.Properties;
 import com.rentease.domain.Referrals;
 import com.rentease.domain.Users;
@@ -350,6 +351,7 @@ public class AccountsController {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("total_users", count(db, "SELECT COUNT(*) AS n FROM users"));
         data.put("active_users", count(db, "SELECT COUNT(*) AS n FROM users WHERE is_active = 1"));
+        data.put("active_codes", count(db, "SELECT COUNT(*) AS n FROM referral_codes WHERE is_active = 1"));
         data.put("role_counts", Users.ROLES.stream().map(r -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("role", r[0]);
@@ -396,6 +398,52 @@ public class AccountsController {
             m.put("created_at", Fmt.iso(a.str("created_at")));
             return m;
         }).toList());
+        data.put("occupied_units", count(db, unitsSql + " AND u.status = 'occupied'", user.id(), user.id()));
+
+        // GCash payments waiting for a check, oldest first (the order the payments page lists them).
+        data.put("pending_payments", db.all(Payments.PAYMENT_SELECT + " WHERE " + runs
+                + " AND pay.status = 'pending' ORDER BY pay.created_at, pay.id LIMIT 5", user.id(), user.id())
+            .stream().map(p -> Payments.paymentJson(p, user)).toList());
+
+        // Rent: what tenants owe now, what is past due, and what came in this month.
+        List<Ledger> ledgers = billing.ledgersFor(billing.tenanciesFor(Billing.Filter.runner(user.id())));
+        data.put("outstanding", Fmt.money(ledgers.stream().mapToLong(Ledger::balance).sum()));
+        data.put("overdue_total", Fmt.money(ledgers.stream().mapToLong(Ledger::overdue).sum()));
+        data.put("overdue_count", ledgers.stream().filter(l -> l.overdue() > 0).count());
+        data.put("overdue_rent",ledgers.stream().filter(l -> l.overdue() > 0)
+            .sorted((a, b) -> Long.compare(b.overdue(), a.overdue())).limit(5).map(l -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("tenancy_id", l.tenancy().id());
+                m.put("tenant", Users.userBrief(l.tenancy().tenant()));
+                m.put("property_name", l.tenancy().property().name());
+                m.put("unit_name", l.tenancy().unit().name());
+                m.put("overdue", Fmt.money(l.overdue()));
+                return m;
+            }).toList());
+        data.put("received_this_month", Fmt.money(count(db, """
+            SELECT COALESCE(SUM(pay.amount), 0) AS n FROM payments pay
+            JOIN applications a ON a.id = pay.tenancy_id JOIN units u ON u.id = a.unit_id JOIN properties p ON p.id = u.property_id
+            WHERE %s AND pay.status = 'confirmed' AND pay.paid_on >= ?""".formatted(runs),
+            user.id(), user.id(), Billing.monthStart(Fmt.today()))));
+
+        data.put("properties", db.all("""
+            SELECT p.id, p.name, COUNT(u.id) AS units,
+              COUNT(u.id) FILTER (WHERE u.status = 'occupied') AS occupied,
+              COUNT(u.id) FILTER (WHERE u.status = 'vacant') AS vacant,
+              (SELECT COUNT(*) FROM applications a JOIN units pu ON pu.id = a.unit_id
+                WHERE pu.property_id = p.id AND a.status = 'pending') AS pending
+            FROM properties p LEFT JOIN units u ON u.property_id = p.id
+            WHERE %s GROUP BY p.id, p.name ORDER BY p.name, p.id""".formatted(runs), user.id(), user.id())
+            .stream().map(r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", r.id());
+                m.put("name", r.get("name"));
+                m.put("units", r.num("units"));
+                m.put("occupied", r.num("occupied"));
+                m.put("vacant", r.num("vacant"));
+                m.put("pending", r.num("pending"));
+                return m;
+            }).toList());
         return data;
     }
 
@@ -414,6 +462,7 @@ public class AccountsController {
             m.put("pending_total", Fmt.money(l.pendingTotal()));
             m.put("pending_count", l.pendingCount());
             m.put("tenancy_start", Fmt.iso(l.tenancy().start()));
+            m.put("lease_end", l.tenancy().lease() != null ? l.tenancy().lease().endDate() : null);
             Map<String, Object> current = null;
             if (l.current() != null) {
                 current = new LinkedHashMap<>();
@@ -429,6 +478,27 @@ public class AccountsController {
             user.id(), "pending"));
         data.put("app_approved", count(db, "SELECT COUNT(*) AS n FROM applications WHERE tenant_id = ? AND status = ?",
             user.id(), "approved"));
+        // Open applications first, then the newest.
+        data.put("applications", db.all("""
+            SELECT a.id, a.status, a.created_at, u.name AS unit_name, u.monthly_rent, p.id AS property_id, p.name AS property_name,
+              %s
+            FROM applications a JOIN units u ON u.id = a.unit_id JOIN properties p ON p.id = u.property_id
+            WHERE a.tenant_id = ?
+            ORDER BY CASE a.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, a.created_at DESC, a.id DESC
+            LIMIT 5""".formatted(Properties.COVER_PHOTO), user.id()).stream().map(a -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", a.id());
+                m.put("status", a.get("status"));
+                m.put("property_id", a.get("property_id"));
+                m.put("property_name", a.get("property_name"));
+                m.put("cover", ImageType.fileUrl(a.str("cover_photo")));
+                m.put("unit_name", a.get("unit_name"));
+                m.put("monthly_rent", Fmt.money(a.num("monthly_rent")));
+                m.put("created_at", Fmt.iso(a.str("created_at")));
+                return m;
+            }).toList());
+        data.put("recent_payments", db.all(Payments.PAYMENT_SELECT + " WHERE a.tenant_id = ? " + Payments.PAYMENT_ORDER + " LIMIT 3",
+            user.id()).stream().map(p -> Payments.paymentJson(p, user)).toList());
         return data;
     }
 }

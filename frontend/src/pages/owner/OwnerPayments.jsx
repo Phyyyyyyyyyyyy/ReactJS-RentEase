@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { usePageTitle } from '../../components/AppLayout';
 import Icon from '../../components/Icon';
 import { ReceiptLink } from '../../components/payments';
-import { Avatar, BusyButton, LoadError, PageHeader, PageSkeleton, PingDot } from '../../components/ui';
+import { Avatar, BusyButton, LoadError, PageHeader, PageSkeleton } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useAction } from '../../hooks/useAction';
 import { useApi } from '../../hooks/useApi';
@@ -27,11 +27,11 @@ export default function OwnerPayments() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow={user.role === 'owner' ? 'Property owner' : 'Property manager'} title="Rent payments"
+      <PageHeader title="Rent payments"
         text="Confirm tenants' GCash payments, and record rent you receive in person or upfront.">
         {data && (
           <div className="rounded-xl bg-slate-50 px-4 py-2.5 text-right">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Outstanding</span>
+            <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">Outstanding</span>
             <strong className="text-xl font-bold text-slate-900">{peso(data.outstanding)}</strong>
           </div>
         )}
@@ -51,12 +51,10 @@ export default function OwnerPayments() {
 
           {data.pending.length > 0 && (
             <section className="grid gap-3">
-              <h2 className="m-0 flex items-center gap-2 text-base font-bold text-slate-900">
-                GCash payments to confirm <PingDot label="Payments awaiting confirmation" />
-              </h2>
+              <h2 className="m-0 text-base font-bold text-slate-900">GCash payments to confirm</h2>
               <p className="m-0 -mt-1 text-xs text-slate-500">Check each reference number and amount in your GCash transaction history before you confirm it.</p>
               {data.pending.map((p) => (
-                <article key={p.id} className={`grid gap-4 rounded-2xl border border-accent-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
+                <article key={p.id} className={`grid gap-4 rounded-2xl border border-accent-200 bg-white p-5 lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
                   <div className="flex min-w-0 gap-4">
                     <Avatar user={p.tenancy.tenant} />
                     <div className="min-w-0">
@@ -91,13 +89,13 @@ export default function OwnerPayments() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
             <h2 className="m-0 text-base font-bold text-slate-900">Tenants</h2>
             {data.ledgers.length ? (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-slate-400">
                       <th className="py-2 pr-3 font-bold">Tenant</th><th className="py-2 pr-3 font-bold">Unit</th>
                       <th className="py-2 pr-3 text-right font-bold">Rent</th><th className="py-2 pr-3 font-bold">This month</th>
                       <th className="py-2 pr-3 text-right font-bold">Balance</th><th className="py-2" />
@@ -127,9 +125,9 @@ function TenantRow({ ledger: l }) {
   const t = l.tenancy;
   let thisMonth = '—';
   if (l.current) {
-    thisMonth = l.current.state === 'paid' ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Paid</span>
-      : l.current.state === 'partial' ? <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Partly paid</span>
-        : <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(l.current.due_date, 'M j')}</span>;
+    thisMonth = l.current.state === 'paid' ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Paid</span>
+      : l.current.state === 'partial' ? <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-bold text-accent-700">Partly paid</span>
+        : <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-dark">Due {formatDate(l.current.due_date, 'M j')}</span>;
   } else if (l.active) {
     thisMonth = <span className="text-xs">Starts {formatDate(t.tenancy_start, 'M j')}</span>;
   }
@@ -138,7 +136,7 @@ function TenantRow({ ledger: l }) {
     <tr className={`border-b border-line last:border-0 ${l.active ? '' : 'text-slate-400'}`}>
       <td className="py-3 pr-3">
         <strong className={l.active ? 'text-slate-900' : ''}>{t.tenant.full_name}</strong>
-        {!l.active && <span className="text-[11px]"> (ended)</span>}
+        {!l.active && <span className="text-xs"> (ended)</span>}
       </td>
       <td className="py-3 pr-3">{t.unit.property.name} · {t.unit.name}</td>
       {/* The lease's rent (changes on renewal), not the unit's listed rent. */}
@@ -148,14 +146,14 @@ function TenantRow({ ledger: l }) {
         {positive(l.balance) ? (
           <>
             <strong className={positive(l.overdue) ? 'text-red-700' : 'text-slate-900'}>{peso(l.balance)}</strong>
-            {positive(l.overdue) && <><br /><span className="text-[11px] font-bold text-red-600">{peso(l.overdue)} overdue</span></>}
+            {positive(l.overdue) && <><br /><span className="text-xs font-bold text-red-600">{peso(l.overdue)} overdue</span></>}
           </>
         ) : positive(l.credit) ? (
           <span className="text-xs font-bold text-emerald-700">{peso(l.credit)} credit</span>
         ) : (
           <span className="text-xs font-bold text-emerald-700">Paid up</span>
         )}
-        {l.pending_count > 0 && <><br /><span className="text-[11px] font-bold text-accent-700">{peso(l.pending_total)} to confirm</span></>}
+        {l.pending_count > 0 && <><br /><span className="text-xs font-bold text-accent-700">{peso(l.pending_total)} to confirm</span></>}
       </td>
       <td className="py-3 text-right">
         <Link to={`/owner/payments/tenancy/${t.id}`} className="whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-brand-dark">Record / view</Link>

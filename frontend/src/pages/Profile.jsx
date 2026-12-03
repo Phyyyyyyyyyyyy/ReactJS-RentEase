@@ -26,13 +26,13 @@ export default function Profile() {
   return (
     <div className="page-stack narrow-page">
       <div className="page-heading">
-        <div><span className="eyebrow">User profile</span><h1>My profile</h1><p>The information linked to your RentEase account.</p></div>
+        <div><h1>My profile</h1><p>The information linked to your RentEase account.</p></div>
         <Link className="primary-button" to="/profile/edit"><Icon name="edit" size={16} />Edit profile</Link>
       </div>
       <div className="profile-layout">
         <ProfileCard user={user} showStatus />
         <section className="panel">
-          <div className="panel-heading"><div><span className="eyebrow">Account details</span><h2>Personal information</h2></div></div>
+          <div className="panel-heading"><h2>Personal information</h2></div>
           <dl className="detail-list">
             <dt>First name</dt><dd>{user.first_name || '—'}</dd>
             <dt>Last name</dt><dd>{user.last_name || '—'}</dd>

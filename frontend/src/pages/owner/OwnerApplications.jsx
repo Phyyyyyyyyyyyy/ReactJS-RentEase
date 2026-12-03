@@ -27,18 +27,18 @@ export default function OwnerApplications() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow={isOwner ? 'Property owner' : 'Property manager'} title="Tenant applications"
+      <PageHeader title="Tenant applications"
         text={`Review applications for ${isOwner ? 'your units' : 'the units you manage'}. Approving one marks the unit occupied and rejects the other pending applications for it.`} />
 
       {error && <LoadError error={error} />}
       {!data && !error && <PageSkeleton />}
       {data && (
         <>
-          <StatusTabs tabs={data.status_tabs} current={data.status} pingLabel="Applications awaiting your review"
+          <StatusTabs tabs={data.status_tabs} current={data.status}
             onChange={(value) => setParams({ status: value })} />
           <section className="grid gap-3">
             {data.applications.map((app) => (
-              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center${justDone(app.id) ? ' row-done' : ''}`}>
+              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 lg:grid-cols-[1fr_auto] lg:items-center${justDone(app.id) ? ' row-done' : ''}`}>
                 <div className="flex min-w-0 gap-4">
                   <Avatar user={app.tenant} />
                   <div className="min-w-0">

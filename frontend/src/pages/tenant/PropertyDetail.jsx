@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router';
 import { usePageTitle } from '../../components/AppLayout';
+import { PhotoGallery } from '../../components/photos';
 import { BackLink, BusyButton, Field, LoadError, PageSkeleton, UnitTerms } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useFlash } from '../../context/FlashContext';
@@ -10,10 +11,10 @@ import { peso, todayInManila, unitSummary } from '../../lib/format';
 
 export function PropertyHeader({ property, aside }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-line bg-white p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-dark">{property.type_display}</span>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-dark">{property.type_display}</span>
           <h1 className="m-0 mt-3 text-2xl font-bold tracking-tight text-slate-900">{property.name}</h1>
           <p className="m-0 mt-1 text-sm text-slate-500">{property.address}, {property.city}</p>
         </div>
@@ -61,19 +62,19 @@ function PropertyDetailView({ data }) {
   return (
     <div className="grid gap-6">
       <BackLink to="/browse">Back to listings</BackLink>
+      <PhotoGallery photos={data.photos} name={property.name} />
       <PropertyHeader property={property} aside={(
         <div className="text-right">
-          <span className="block text-[11px] uppercase tracking-wider text-slate-400">Listed by</span>
+          <span className="block text-xs uppercase tracking-wider text-slate-400">Listed by</span>
           <strong className="text-sm text-slate-800">{owner.full_name}</strong>
           {owner.phone && <span className="block text-xs text-slate-500">{owner.phone}</span>}
         </div>
       )} />
 
       <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1fr_380px]" noValidate>
-        <section className="rounded-2xl border border-line bg-white shadow-sm">
+        <section className="rounded-2xl border border-line bg-white">
           <div className="border-b border-slate-100 px-6 py-5">
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Step 1</span>
-            <h2 className="m-0 mt-1 text-lg font-bold text-slate-900">Choose a unit</h2>
+            <h2 className="m-0 text-lg font-bold text-slate-900">1. Choose a unit</h2>
             <p className="m-0 mt-1 text-xs text-slate-500">Occupied units can't be selected.</p>
           </div>
           <div className="grid gap-3 p-5">
@@ -94,10 +95,10 @@ function PropertyDetailView({ data }) {
                     <UnitTerms unit={unit} />
                   </div>
                   <div className="text-right">
-                    <strong className="block text-sm text-slate-900">{peso(unit.monthly_rent)}<span className="text-[11px] font-normal text-slate-400">{unit.listing_type === 'rent_to_own' ? '/mo payment' : '/mo'}</span></strong>
-                    {applied ? <span className="text-[11px] font-bold text-accent-700">You applied</span>
-                      : unit.is_vacant ? <span className="text-[11px] font-bold text-emerald-600">Vacant</span>
-                        : <span className="text-[11px] font-bold text-slate-400">Occupied</span>}
+                    <strong className="block text-sm text-slate-900">{peso(unit.monthly_rent)}<span className="text-xs font-normal text-slate-400">{unit.listing_type === 'rent_to_own' ? '/mo payment' : '/mo'}</span></strong>
+                    {applied ? <span className="text-xs font-bold text-accent-700">You applied</span>
+                      : unit.is_vacant ? <span className="text-xs font-bold text-emerald-600">Vacant</span>
+                        : <span className="text-xs font-bold text-slate-400">Occupied</span>}
                   </div>
                 </label>
               );
@@ -112,10 +113,9 @@ function PropertyDetailView({ data }) {
           </div>
         </section>
 
-        <section className="h-fit rounded-2xl border border-line bg-white shadow-sm lg:sticky lg:top-24">
+        <section className="h-fit rounded-2xl border border-line bg-white lg:sticky lg:top-24">
           <div className="border-b border-slate-100 px-6 py-5">
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Step 2</span>
-            <h2 className="m-0 mt-1 text-lg font-bold text-slate-900">Send your application</h2>
+            <h2 className="m-0 text-lg font-bold text-slate-900">2. Send your application</h2>
           </div>
           <div className="grid gap-4 p-6">
             {errors.non_field_errors?.map((m) => (
@@ -128,10 +128,10 @@ function PropertyDetailView({ data }) {
               <textarea {...form.bind('message')} rows={4} placeholder="Introduce yourself and mention when you can move in." />
             </Field>
             <BusyButton busy={form.busy} busyText="Submitting…" disabled={!data.can_apply}
-              className="cursor-pointer rounded-xl border-0 bg-brand px-4 py-3 text-sm font-bold text-white shadow-md shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
+              className="cursor-pointer rounded-xl border-0 bg-brand px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
               Submit application
             </BusyButton>
-            <p className="m-0 text-center text-[11px] text-slate-400">
+            <p className="m-0 text-center text-xs text-slate-400">
               The owner will review your application. Track it under <Link to="/applications" className="font-semibold text-brand no-underline">My Applications</Link>.
             </p>
           </div>

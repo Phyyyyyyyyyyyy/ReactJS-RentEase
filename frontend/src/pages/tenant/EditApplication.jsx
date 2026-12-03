@@ -42,7 +42,7 @@ function EditForm({ application }) {
       <BackLink to="/applications">Back to my applications</BackLink>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">{application.unit.property.name} · {application.unit.name}</span>
+          <span className="text-sm font-semibold text-slate-500">{application.unit.property.name} · {application.unit.name}</span>
           <h1>Edit application</h1>
           <p>Update your move-in date or message while the owner hasn't decided yet. To apply for a different unit, withdraw this one and apply again.</p>
         </div>

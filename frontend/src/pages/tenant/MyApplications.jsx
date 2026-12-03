@@ -19,8 +19,8 @@ export default function MyApplications() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Rental applications" title="My applications" text="Track the status of every unit you've applied for.">
-        <Link to="/browse" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">
+      <PageHeader title="My applications" text="Track the status of every unit you've applied for.">
+        <Link to="/browse" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-brand-dark">
           <Icon name="search" size={16} />Find more rentals
         </Link>
       </PageHeader>
@@ -29,11 +29,11 @@ export default function MyApplications() {
       {!data && !error && <PageSkeleton />}
       {data && (
         <>
-          <StatusTabs tabs={data.status_tabs} current={data.status} pingLabel="Applications awaiting review"
+          <StatusTabs tabs={data.status_tabs} current={data.status}
             onChange={(value) => setParams(value ? { status: value } : {})} />
           <section className="grid gap-3">
             {data.applications.map((app) => (
-              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-[48px_1fr_auto] sm:items-center${justDone(app.id) ? ' row-done' : ''}`}>
+              <article key={app.id} className={`grid gap-4 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[48px_1fr_auto] sm:items-center${justDone(app.id) ? ' row-done' : ''}`}>
                 <div className="hidden h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand sm:grid"><Icon name="building" size={22} /></div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

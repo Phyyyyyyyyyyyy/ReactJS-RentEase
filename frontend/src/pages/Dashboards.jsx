@@ -1,10 +1,21 @@
 import { Link } from 'react-router';
 import { usePageTitle } from '../components/AppLayout';
-import { AccountPanel, HeroPanel, QuickAction, QuickActions, StatCard } from '../components/dashboard';
+import { EmptyLine, greeting, joinAnd, ListRow, Panel, RowIcon, RowPhoto, StatCard } from '../components/dashboard';
 import Icon from '../components/Icon';
-import { Avatar, LoadError, PageSkeleton } from '../components/ui';
+import { PaymentStatus } from '../components/payments';
+import { ApplicationBadge, Avatar, LoadError, PageHeader, PageSkeleton } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { useApi } from '../hooks/useApi';
 import { formatDate, peso, plural, positive } from '../lib/format';
+
+/*
+ * Each dashboard answers "what do I need to do?". The sidebar already links every
+ * section, so nothing here is a plain shortcut: every row is something waiting.
+ */
+
+const BUTTON = 'inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-brand-dark';
+/** Two panels side by side on wide screens, stacked below 1100px. */
+const TWO_PANELS = 'grid items-start gap-[18px] min-[1100px]:grid-cols-[1.35fr_1fr]';
 
 /** Loads /api/dashboard/ and renders `children(data)` once it arrives. */
 function DashboardData({ children }) {
@@ -14,25 +25,39 @@ function DashboardData({ children }) {
   return children(data);
 }
 
+/** "1 tenant", "3 tenants". */
+function count(n, word) {
+  return `${n} ${word}${plural(n)}`;
+}
+
+/* ---------------------------------------------------------------- Admin */
+
 export function AdminDashboard() {
   usePageTitle('Admin Dashboard', 'Admin dashboard');
+  const { user } = useAuth();
   return (
-    <DashboardData>{(d) => (
-      <div className="page-stack">
-        <HeroPanel eyebrow="Administrator portal" text="Manage user accounts, roles, and access across RentEase."
-          role="Admin" scope="Full system access" />
-        <section className="stats-grid">
-          <StatCard icon="users" label="Registered users" value={d.total_users} note={`${d.active_users} active accounts`} />
-          {d.role_counts.filter((r) => r.role !== 'admin').map((r) => (
-            <StatCard key={r.role} icon="user" label={`${r.label}s`} value={r.count} note="accounts" />
-          ))}
-        </section>
-        <section className="dashboard-grid">
-          <div className="panel">
-            <div className="panel-heading">
-              <div><span className="eyebrow">Newest accounts</span><h2>Recent registrations</h2></div>
-              <Link className="secondary-button compact" to="/admin/users">Manage users</Link>
-            </div>
+    <DashboardData>{(d) => {
+      const inactive = d.total_users - d.active_users;
+      return (
+        <div className="page-stack">
+          <PageHeader title={greeting(user)}
+            text={`${count(d.total_users, 'account')}${inactive ? `, ${inactive} of them inactive` : ''}. `
+              + (d.active_codes
+                ? `${count(d.active_codes, 'referral code')} can be used to sign up.`
+                : 'No referral code is active, so nobody can sign up.')}>
+            <Link to="/admin/users/new" className={BUTTON}><Icon name="users" size={16} />Add an account</Link>
+          </PageHeader>
+
+          <section className="stats-grid">
+            {d.role_counts.filter((r) => r.role !== 'admin').map((r) => (
+              <StatCard key={r.role} label={`${r.label}s`} value={r.count} />
+            ))}
+            <StatCard label="Active referral codes" value={d.active_codes}
+              note={d.active_codes ? 'a new user needs one to register' : 'create one so people can register'}
+              attention={!d.active_codes} />
+          </section>
+
+          <Panel title="Newest accounts" to="/admin/users" linkText="Manage users">
             <div className="table-wrap">
               <table className="compact-table">
                 <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
@@ -49,76 +74,155 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </div>
-          </div>
-          <QuickActions eyebrow="Quick actions" title="Administration">
-            <QuickAction to="/admin/users/new" icon="users" title="Create an account" text="Add Admin or Property Manager accounts and assign roles." />
-            <QuickAction to="/admin/users" icon="shield" title="Roles & access" text="Change roles or deactivate accounts." />
-            <QuickAction to="/profile" icon="user" title="My profile" text="Keep your own account details current." />
-          </QuickActions>
-        </section>
-      </div>
-    )}</DashboardData>
+          </Panel>
+        </div>
+      );
+    }}</DashboardData>
   );
 }
+
+/* ------------------------------------------------------ Owner and manager */
 
 export function ManagerDashboard() {
   return <OwnerDashboard manager />;
 }
 
+/** A labelled group inside the "Needs you" panel, with a link when there are more than shown. */
+function NeedsGroup({ title, total, shown, to, children }) {
+  if (!total) return null;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 px-3 pb-1 pt-3">
+        <h3 className="m-0 text-[13px] font-semibold text-slate-500">{title} · {total}</h3>
+        {total > shown && <Link to={to} className="text-[13px] font-semibold text-brand no-underline hover:underline">See all</Link>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function PropertyRow({ property: p }) {
+  const share = p.units ? Math.round((p.occupied / p.units) * 100) : 0;
+  return (
+    <Link to={`/owner/properties/${p.id}`} className="block rounded-xl px-3 py-2.5 no-underline hover:bg-slate-50">
+      <span className="flex items-baseline justify-between gap-3">
+        <strong className="truncate text-sm font-semibold text-slate-900">{p.name}</strong>
+        <span className="shrink-0 text-[13px] text-slate-500">
+          {p.units ? `${p.occupied} of ${p.units} occupied` : 'No units yet'}
+        </span>
+      </span>
+      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+        <span className="block h-full rounded-full bg-brand" style={{ width: `${share}%` }} />
+      </span>
+      {p.pending > 0 && (
+        <span className="mt-2 inline-block rounded-full bg-accent-50 px-2 py-0.5 text-xs font-bold text-accent-700">
+          {p.pending} to review
+        </span>
+      )}
+    </Link>
+  );
+}
+
 /** Owners and Property Managers: the properties they own or manage. */
 export function OwnerDashboard({ manager = false }) {
   usePageTitle(manager ? 'Manager Dashboard' : 'Owner Dashboard', manager ? 'Manager dashboard' : 'Owner dashboard');
+  const { user } = useAuth();
   return (
-    <DashboardData>{(d) => (
-      <div className="page-stack">
-        {manager ? (
-          <HeroPanel eyebrow="Property manager portal" text="Review applications and confirm rent for the properties you manage."
-            role="Property Manager" scope="Properties assigned to you" />
-        ) : (
-          <HeroPanel eyebrow="Property owner portal" text="List your properties, manage units, and review tenant applications."
-            role="Property Owner" scope="Manage your own listings" />
-        )}
-        <section className="stats-grid">
-          <StatCard icon="building" label="Properties" value={d.property_count} note={manager ? 'assigned to you' : 'listed by you'} />
-          <StatCard icon="home" label="Units" value={d.unit_count} note="across all properties" />
-          <StatCard icon="key" label="Vacant units" value={d.vacant_units} note="open for applications" />
-          <StatCard icon="clock" label="To review" value={d.app_pending} note="pending applications"
-            ping={d.app_pending > 0 && 'Applications awaiting your review'} attention={d.app_pending > 0} />
-        </section>
-        <section className="dashboard-grid">
-          <QuickActions title="Your workspace">
-            <QuickAction to="/owner/properties" icon="building" title={manager ? 'Managed properties' : 'Manage my properties'}
-              text={manager ? 'See the properties and units you look after.' : 'Add properties and units, update rent and availability.'} />
-            <QuickAction to="/owner/applications" icon="file" title="Review applications"
-              text={d.app_pending ? `${d.app_pending} application${plural(d.app_pending)} waiting for your decision.` : 'Approve or reject tenant applications.'} />
-            <QuickAction to="/owner/payments" icon="wallet" title="Rent payments"
-              text={d.payments_to_confirm ? `${d.payments_to_confirm} GCash payment${plural(d.payments_to_confirm)} to confirm.` : 'Confirm GCash payments and record rent paid in person.'} />
-            <QuickAction to="/profile" icon="user" title="Update profile" text="Keep your contact information current for tenants." />
-          </QuickActions>
-          <div className="panel">
-            <div className="panel-heading">
-              <div><span className="eyebrow">Needs your review</span><h2>Recent applications</h2></div>
-              {d.app_pending > 0 && <Link to="/owner/applications" className="text-xs font-bold text-brand no-underline">View all →</Link>}
-            </div>
-            <div className="grid gap-1 p-2.5">
-              {d.recent_pending.map((app) => (
-                <Link key={app.id} to="/owner/applications" className="flex items-center gap-3 rounded-lg p-3 no-underline hover:bg-slate-50">
-                  <Avatar user={app.tenant} className="avatar avatar-small" />
-                  <div className="min-w-0 flex-1">
-                    <strong className="block truncate text-xs text-slate-800">{app.tenant.full_name}</strong>
-                    <span className="block truncate text-[11px] text-slate-500">{app.property_name} · {app.unit_name}</span>
-                  </div>
-                  <span className="text-[11px] text-slate-400">{formatDate(app.created_at, 'M j')}</span>
-                </Link>
-              ))}
-              {d.recent_pending.length === 0 && <p className="m-0 px-3 py-8 text-center text-sm text-slate-400">No applications waiting for review.</p>}
-            </div>
+    <DashboardData>{(d) => {
+      const todo = [];
+      if (d.app_pending) todo.push(`${count(d.app_pending, 'application')} to review`);
+      if (d.payments_to_confirm) todo.push(`${count(d.payments_to_confirm, 'GCash payment')} to confirm`);
+      if (d.overdue_count) todo.push(`${count(d.overdue_count, 'tenant')} behind on rent`);
+
+      let summary;
+      if (!d.property_count) {
+        summary = manager ? 'No properties are assigned to you yet. Owners choose their property manager.'
+          : 'Add your first property and its units to start taking applications.';
+      } else {
+        summary = todo.length ? `You have ${joinAnd(todo)}.` : 'Nothing needs you right now.';
+      }
+      const month = formatDate(new Date().toISOString(), 'F');
+
+      return (
+        <div className="page-stack">
+          <PageHeader title={greeting(user)} text={summary}>
+            {!manager && !d.property_count && (
+              <Link to="/owner/properties/new" className={BUTTON}><Icon name="building" size={16} />Add a property</Link>
+            )}
+          </PageHeader>
+
+          {d.property_count > 0 && (
+            <section className="stats-grid">
+              <StatCard label="Occupied units" value={`${d.occupied_units} of ${d.unit_count}`}
+                note={`${d.vacant_units} vacant`} />
+              <StatCard label="Received this month" value={peso(d.received_this_month)}
+                note={`confirmed rent in ${month}`} />
+              <StatCard label="Rent outstanding" value={peso(d.outstanding)}
+                note={positive(d.overdue_total) ? `${peso(d.overdue_total)} of it overdue` : 'nothing overdue'}
+                attention={positive(d.overdue_total)} />
+            </section>
+          )}
+
+          <div className={TWO_PANELS}>
+            <Panel title="Needs you">
+              <div className="grid grid-cols-1 p-2">
+                <NeedsGroup title="Applications to review" total={d.app_pending} shown={d.recent_pending.length} to="/owner/applications">
+                  {d.recent_pending.map((a) => (
+                    <ListRow key={a.id} to="/owner/applications"
+                      media={<Avatar user={a.tenant} className="avatar avatar-small" />}
+                      title={a.tenant.full_name}
+                      detail={`Applied for ${a.unit_name} · ${a.property_name}`}
+                      aside={<span className="text-[13px] text-slate-500">{formatDate(a.created_at, 'M j')}</span>} />
+                  ))}
+                </NeedsGroup>
+                <NeedsGroup title="Payments to confirm" total={d.payments_to_confirm} shown={d.pending_payments.length} to="/owner/payments">
+                  {d.pending_payments.map((p) => (
+                    <ListRow key={p.id} to="/owner/payments"
+                      media={<Avatar user={p.tenancy.tenant} className="avatar avatar-small" />}
+                      title={p.tenancy.tenant.full_name}
+                      detail={[p.method_display, p.reference_number && `ref ${p.reference_number}`, formatDate(p.paid_on, 'M j')].filter(Boolean).join(' · ')}
+                      aside={<strong className="text-sm text-slate-900">{peso(p.amount)}</strong>} />
+                  ))}
+                </NeedsGroup>
+                <NeedsGroup title="Behind on rent" total={d.overdue_count} shown={d.overdue_rent.length} to="/owner/payments">
+                  {d.overdue_rent.map((o) => (
+                    <ListRow key={o.tenancy_id} to={`/owner/payments/tenancy/${o.tenancy_id}`}
+                      media={<Avatar user={o.tenant} className="avatar avatar-small" />}
+                      title={o.tenant.full_name}
+                      detail={`${o.unit_name} · ${o.property_name}`}
+                      aside={<strong className="text-sm text-red-700">{peso(o.overdue)} overdue</strong>} />
+                  ))}
+                </NeedsGroup>
+                {todo.length === 0 && (
+                  <EmptyLine>New applications, GCash payments to confirm and overdue rent will show up here.</EmptyLine>
+                )}
+              </div>
+            </Panel>
+
+            <Panel title="Properties" to="/owner/properties" linkText={manager ? 'See all' : 'Manage'}>
+              <div className="grid grid-cols-1 p-2">
+                {d.properties.slice(0, 6).map((p) => <PropertyRow key={p.id} property={p} />)}
+                {d.properties.length === 0 && (
+                  <EmptyLine>
+                    {manager ? 'Properties assigned to you appear here.'
+                      : <>No properties yet. <Link to="/owner/properties/new" className="font-semibold text-brand">Add one</Link></>}
+                  </EmptyLine>
+                )}
+                {d.properties.length > 6 && (
+                  <Link to="/owner/properties" className="px-3 py-2 text-[13px] font-semibold text-brand no-underline hover:underline">
+                    {d.properties.length - 6} more
+                  </Link>
+                )}
+              </div>
+            </Panel>
           </div>
-        </section>
-      </div>
-    )}</DashboardData>
+        </div>
+      );
+    }}</DashboardData>
   );
 }
+
+/* --------------------------------------------------------------- Tenant */
 
 function RentBanner({ rent: r }) {
   const tone = positive(r.overdue) ? 'border-red-200 bg-red-50' : positive(r.balance) ? 'border-accent-200 bg-accent-50' : 'border-emerald-200 bg-emerald-50';
@@ -139,45 +243,80 @@ function RentBanner({ rent: r }) {
     headline = <p className="m-0 mt-0.5 text-lg font-bold text-slate-900">Rent starts {formatDate(r.tenancy_start, 'F j')}</p>;
   }
   return (
-    <section className={`flex flex-wrap items-center gap-4 rounded-2xl border ${tone} p-5`}>
-      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm"><Icon name="wallet" size={22} /></div>
+    <section className={`flex flex-wrap items-center gap-4 rounded-2xl border ${tone} px-5 py-4`}>
       <div className="min-w-0 flex-1">
-        <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">Rent · {r.property_name} {r.unit_name}</span>
+        <span className="text-sm font-semibold text-slate-600">
+          {r.unit_name} · {r.property_name}
+          {r.lease_end && <span className="font-normal text-slate-500"> · lease until {formatDate(r.lease_end, 'M j, Y')}</span>}
+        </span>
         {headline}
-        {r.pending_count > 0 && <p className="m-0 text-xs font-semibold text-accent-700">{peso(r.pending_total)} GCash payment awaiting owner confirmation</p>}
+        {r.pending_count > 0 && (
+          <p className="m-0 text-[13px] font-semibold text-accent-700">
+            {r.pending_count > 1 ? `${r.pending_count} GCash payments (${peso(r.pending_total)}) are` : `${peso(r.pending_total)} GCash payment is`} waiting for the owner to confirm
+          </p>
+        )}
       </div>
-      <Link to="/payments" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">
-        {positive(r.balance) ? 'Pay rent' : 'View payments'}
-      </Link>
+      <Link to="/payments" className={BUTTON}>{positive(r.balance) ? 'Pay rent' : 'View payments'}</Link>
     </section>
   );
 }
 
+function tenantSummary(d) {
+  if (d.rent.length) return null; // The rent banner says it.
+  const pending = d.applications.find((a) => a.status === 'pending');
+  if (pending) return `Your application for ${pending.unit_name} · ${pending.property_name} is with the owner.`;
+  return `${count(d.vacant_units, 'unit')} ${d.vacant_units === 1 ? 'is' : 'are'} open for applications right now.`;
+}
+
 export function TenantDashboard() {
   usePageTitle('Tenant Dashboard', 'Tenant dashboard');
+  const { user } = useAuth();
   return (
-    <DashboardData>{(d) => (
-      <div className="page-stack">
-        <HeroPanel eyebrow="Tenant portal" text="Find a rental, track your applications, and manage your account."
-          role="Tenant" scope="Browse and apply for rentals" />
-        {d.rent.map((r) => <RentBanner key={r.tenancy_id} rent={r} />)}
-        <section className="stats-grid">
-          <StatCard icon="home" label="Vacant units" value={d.vacant_units} note="available to apply for" />
-          <StatCard icon="file" label="My applications" value={d.app_total} note="submitted so far" />
-          <StatCard icon="clock" label="Pending" value={d.app_pending} note="awaiting owner review"
-            ping={d.app_pending > 0 && 'Applications awaiting review'} />
-          <StatCard icon="check" label="Approved" value={d.app_approved} note="applications approved" />
-        </section>
-        <section className="dashboard-grid">
-          <QuickActions title="Find your next home">
-            <QuickAction to="/browse" icon="search" title="Browse properties" text="Search vacant units by type and rent, then apply." />
-            <QuickAction to="/applications" icon="file" title="Track my applications" text="See the status of your rental applications." />
-            <QuickAction to="/payments" icon="wallet" title="Rent & payments" text="Pay your monthly rent with GCash and see your balance." />
-            <QuickAction to="/profile" icon="user" title="Update profile" text="Owners use these details to contact you." />
-          </QuickActions>
-          <AccountPanel />
-        </section>
-      </div>
-    )}</DashboardData>
+    <DashboardData>{(d) => {
+      const showPayments = d.rent.length > 0 || d.recent_payments.length > 0;
+      return (
+        <div className="page-stack">
+          <PageHeader title={greeting(user)} text={tenantSummary(d)}>
+            {d.rent.length === 0 && <Link to="/browse" className={BUTTON}><Icon name="search" size={16} />Browse properties</Link>}
+          </PageHeader>
+
+          {d.rent.map((r) => <RentBanner key={r.tenancy_id} rent={r} />)}
+
+          <div className={showPayments ? TWO_PANELS : ''}>
+            <Panel title="Your applications" to={d.app_total ? '/applications' : undefined} linkText="See all">
+              <div className="grid grid-cols-1 p-2">
+                {d.applications.map((a) => (
+                  <ListRow key={a.id} to={`/browse/${a.property_id}`}
+                    media={<RowPhoto src={a.cover} />}
+                    title={`${a.unit_name} · ${a.property_name}`}
+                    detail={`${peso(a.monthly_rent)}/month · applied ${formatDate(a.created_at, 'M j')}`}
+                    aside={<ApplicationBadge status={a.status} />} />
+                ))}
+                {d.applications.length === 0 && (
+                  <EmptyLine>
+                    You haven't applied for a unit yet. <Link to="/browse" className="font-semibold text-brand">Browse properties</Link>
+                  </EmptyLine>
+                )}
+              </div>
+            </Panel>
+
+            {showPayments && (
+              <Panel title="Recent payments" to="/payments" linkText="See all">
+                <div className="grid grid-cols-1 p-2">
+                  {d.recent_payments.map((p) => (
+                    <ListRow key={p.id} to={p.status === 'confirmed' ? `/payments/receipt/${p.id}` : '/payments'}
+                      media={<RowIcon name="receipt" />}
+                      title={peso(p.amount)}
+                      detail={`${p.method_display} · ${formatDate(p.paid_on, 'M j, Y')}`}
+                      aside={<PaymentStatus payment={p} />} />
+                  ))}
+                  {d.recent_payments.length === 0 && <EmptyLine>No payments yet.</EmptyLine>}
+                </div>
+              </Panel>
+            )}
+          </div>
+        </div>
+      );
+    }}</DashboardData>
   );
 }

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { usePageTitle } from '../../components/AppLayout';
 import Icon from '../../components/Icon';
-import { BackLink, BusyButton, LoadError, PageSkeleton, PingDot, UnitTerms } from '../../components/ui';
+import { PhotoManager } from '../../components/photos';
+import { BackLink, BusyButton, LoadError, PageSkeleton, UnitTerms } from '../../components/ui';
 import { useFlash } from '../../context/FlashContext';
 import { useAction } from '../../hooks/useAction';
 import { useApi } from '../../hooks/useApi';
@@ -39,16 +40,17 @@ export default function PropertyManage() {
         </Link>
       )} />
 
+      <PhotoManager key={property.id} propertyId={property.id} initialPhotos={data.photos} canEdit={canEdit} />
+
       {canEdit && <ManagerPanel property={property} onChange={reload} />}
 
-      <section className="rounded-2xl border border-line bg-white shadow-sm">
+      <section className="rounded-2xl border border-line bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Units</span>
-            <h2 className="m-0 mt-1 text-lg font-bold text-slate-900">{units.length} unit{plural(units.length)}</h2>
+            <h2 className="m-0 text-lg font-bold text-slate-900">{units.length} unit{plural(units.length)}</h2>
             <p className="m-0 mt-1 text-xs text-slate-500">Tenants can apply only for units marked Vacant.</p>
           </div>
-          {canEdit && <Link to={`/owner/properties/${property.id}/units/new`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">+ Add unit</Link>}
+          {canEdit && <Link to={`/owner/properties/${property.id}/units/new`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-brand-dark">+ Add unit</Link>}
         </div>
         <div className="grid gap-3 p-5">
           {units.map((unit) => (
@@ -58,13 +60,13 @@ export default function PropertyManage() {
                 <span className="block text-xs text-slate-500">{unitSummary(unit)}</span>
                     <UnitTerms unit={unit} />
               </div>
-              <strong className="text-sm text-slate-900">{peso(unit.monthly_rent)}<span className="text-[11px] font-normal text-slate-400">{unit.listing_type === 'rent_to_own' ? '/mo payment' : '/mo'}</span></strong>
+              <strong className="text-sm text-slate-900">{peso(unit.monthly_rent)}<span className="text-xs font-normal text-slate-400">{unit.listing_type === 'rent_to_own' ? '/mo payment' : '/mo'}</span></strong>
               {unit.is_vacant
-                ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Vacant</span>
-                : <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Occupied</span>}
+                ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Vacant</span>
+                : <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">Occupied</span>}
               {unit.pending_count > 0 && (
-                <Link to="/owner/applications" className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-0.5 text-[11px] font-bold text-accent-700 no-underline hover:bg-accent-100">
-                  <PingDot label="Applications awaiting your review" />{unit.pending_count} pending
+                <Link to="/owner/applications" className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-0.5 text-xs font-bold text-accent-700 no-underline hover:bg-accent-100">
+                  {unit.pending_count} pending
                 </Link>
               )}
               {canEdit && <div className="flex gap-2">
@@ -110,9 +112,9 @@ function ManagerPanel({ property, onChange }) {
   };
 
   return (
-    <section className="flex flex-wrap items-end gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <section className="flex flex-wrap items-end gap-4 rounded-2xl border border-line bg-white p-5">
       <div className="min-w-56 flex-1">
-        <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Property manager</span>
+        <h2 className="m-0 text-base font-bold text-slate-900">Property manager</h2>
         <p className="m-0 mt-1 text-xs text-slate-500">
           A manager reviews this property's applications and confirms its rent payments. You keep full control.
         </p>

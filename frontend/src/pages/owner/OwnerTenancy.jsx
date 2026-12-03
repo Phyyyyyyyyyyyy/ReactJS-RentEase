@@ -70,7 +70,7 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
       <div className="flex flex-wrap items-center gap-4">
         <Avatar user={t.tenant} />
         <div className="min-w-0">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">{t.unit.property.name} · {t.unit.name}</span>
+          <span className="text-sm font-semibold text-slate-500">{t.unit.property.name} · {t.unit.name}</span>
           <h1 className="m-0 mt-0.5 text-2xl font-bold tracking-tight text-slate-900">{t.tenant.full_name}</h1>
           <p className="m-0 mt-0.5 text-sm text-slate-500">
             {peso(t.lease?.monthly_rent ?? t.unit.monthly_rent)}/month{t.lease && t.lease.payment_interval_months > 1 && ` (${peso(t.lease.amount_per_payment)} ${t.lease.payment_terms.toLowerCase()})`} · since {formatDate(t.tenancy_start, 'M j, Y')}
@@ -87,19 +87,19 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={`rounded-xl ${balanceTone(ledger)} p-4`}>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Balance due</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Balance due</span>
           <strong className="mt-1 block text-2xl font-bold text-slate-900">{peso(ledger.balance)}</strong>
           <small className="text-xs text-slate-500">
             {positive(ledger.overdue) ? `${peso(ledger.overdue)} overdue` : positive(ledger.balance) ? 'due by month end' : 'paid up'}
           </small>
         </div>
         <div className="rounded-xl bg-slate-50 p-4">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total received</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total received</span>
           <strong className="mt-1 block text-2xl font-bold text-slate-900">{peso(ledger.total_paid)}</strong>
           <small className="text-xs text-slate-500">of {peso(ledger.total_charged)} billed so far</small>
         </div>
         <div className="rounded-xl bg-slate-50 p-4">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Advance credit</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Advance credit</span>
           <strong className="mt-1 block text-2xl font-bold text-slate-900">{peso(ledger.credit)}</strong>
           <small className="text-xs text-slate-500">
             {ledger.months_covered ? `covers about ${ledger.months_covered} more month${plural(ledger.months_covered)}`
@@ -109,7 +109,7 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <section className="grid content-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <section className="grid content-start gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="m-0 text-base font-bold text-slate-900">{t.lease && t.lease.payment_interval_months > 1 ? `Bills (${t.lease.payment_terms.toLowerCase()})` : 'Monthly rent'}</h2>
           <p className="m-0 -mt-1 text-xs text-slate-500">
             Payments are applied to the oldest unpaid month first. “Mark paid” fills in the amount that settles everything up to that month.
@@ -117,7 +117,7 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
           <MonthsTable ledger={ledger} onMarkPaid={fillAmount} />
         </section>
 
-        <section ref={recordRef} className="grid content-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <section ref={recordRef} className="grid content-start gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="m-0 flex items-center gap-2 text-base font-bold text-slate-900"><Icon name="cash" size={20} />Record a payment</h2>
           <p className="m-0 -mt-1 text-xs text-slate-500">
             For rent paid in person, upfront, or any way outside the app. It counts right away. Enter the full balance to mark it paid,
@@ -165,7 +165,7 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
         <h2 className="m-0 text-base font-bold text-slate-900">Payment history</h2>
         {history.length ? (
           <ul className="m-0 mt-3 grid list-none gap-0 p-0">

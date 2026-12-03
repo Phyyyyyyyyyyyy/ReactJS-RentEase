@@ -5,6 +5,7 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { FlashProvider } from './context/FlashContext';
+import '@fontsource-variable/instrument-sans/wght.css';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(

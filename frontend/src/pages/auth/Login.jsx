@@ -23,22 +23,14 @@ export default function Login() {
 
   return (
     <AuthLayout title="Sign in" visual={(
-      <>
-        <div className="auth-copy">
-          <span className="eyebrow light">Streamlined rental management</span>
-          <h1>Manage access, properties, and rental units in one place.</h1>
-          <p>Owners list properties, tenants find their next home, and managers and admins keep everything running.</p>
-        </div>
-        <div className="auth-feature-grid">
-          <div><Icon name="shield" /><strong>Role-based access</strong><span>Admin, owner, manager, and tenant portals</span></div>
-          <div><Icon name="key" /><strong>Secure accounts</strong><span>Hashed passwords and protected pages</span></div>
-        </div>
-      </>
+      <div className="auth-copy">
+        <h1>Find a unit, pay rent with GCash, keep every receipt.</h1>
+        <p>Tenants apply and pay from their phone. Owners confirm each payment, and both see the same balance.</p>
+      </div>
     )}>
       <form className="auth-card" onSubmit={onSubmit} noValidate>
         <div className="auth-card-heading">
-          <span className="eyebrow">Welcome back</span>
-          <h2>Sign in to RentEase</h2>
+          <h2>Sign in</h2>
           <p>Use your username or email address.</p>
         </div>
         <Messages />

@@ -1,8 +1,7 @@
 /*
- * Motion for RentEase: short, calm animations that explain what changed.
+ * Motion for RentEase: only short animations that explain what changed. Pages and lists
+ * appear straight away (no fade-ins), and nothing pulses for attention.
  *
- *   .page-enter    each page fades up a little when you open it (AppLayout).
- *   .stagger       cards in a list arrive one after another (also .stats-grid).
  *   .row-done      the row or card you just acted on (confirmed, approved,
  *                  cancelled...) glows green for a moment (useAction's justDone).
  *   flash messages slide in; a success message draws its check mark.
@@ -11,26 +10,6 @@
  *
  * Everything is switched off for people who ask their device to reduce motion.
  */
-
-/* ---------------------------------------------------------------- pages */
-@keyframes re-page-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-.page-enter { animation: re-page-enter .28s cubic-bezier(.2, .7, .3, 1) both; }
-
-/* ------------------------------------------------------- lists of cards */
-@keyframes re-rise {
-  from { opacity: 0; transform: translateY(10px) scale(.985); }
-  to { opacity: 1; transform: none; }
-}
-.stagger > *, .stats-grid > * { animation: re-rise .36s cubic-bezier(.2, .7, .3, 1) both; }
-.stagger > :nth-child(2), .stats-grid > :nth-child(2) { animation-delay: .04s; }
-.stagger > :nth-child(3), .stats-grid > :nth-child(3) { animation-delay: .08s; }
-.stagger > :nth-child(4), .stats-grid > :nth-child(4) { animation-delay: .12s; }
-.stagger > :nth-child(5), .stats-grid > :nth-child(5) { animation-delay: .16s; }
-.stagger > :nth-child(6), .stats-grid > :nth-child(6) { animation-delay: .2s; }
-.stagger > :nth-child(n+7), .stats-grid > :nth-child(n+7) { animation-delay: .24s; }
 
 /* ------------------------------------------- the thing you just acted on */
 /* A green ring plus a faint green tint drawn on top (inset shadow), so the card's own background never changes. */
@@ -77,12 +56,11 @@ button.rounded-xl:active:not(:disabled), a.rounded-xl:active { transform: scale(
 
 /* ------------------------------------------------- reduce motion: off */
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, .stagger > *, .stats-grid > *, .row-done, tr.row-done > td, .messages .form-alert,
+  .row-done, tr.row-done > td, .messages .form-alert,
   .alert-icon circle, .badge-pop { animation: none !important; }
   .alert-icon path { animation: none !important; stroke-dashoffset: 0; }
   .primary-button, .secondary-button, .danger-button, button.rounded-xl, a.rounded-xl { transition: none; }
   /* Same selectors as the press rule above (with :not(:disabled)), so this one wins. */
   .primary-button:active:not(:disabled), .secondary-button:active:not(:disabled), .danger-button:active:not(:disabled),
   button.rounded-xl:active:not(:disabled), a.rounded-xl:active { transform: none; }
-  .primary-button:hover { transform: none; }
 }

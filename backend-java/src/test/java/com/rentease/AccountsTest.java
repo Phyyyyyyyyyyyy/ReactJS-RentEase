@@ -275,6 +275,16 @@ class AccountsTest extends ApiTest {
         }
 
         @Test
+        @DisplayName("tells admins how many referral codes can still be used")
+        void adminCodes() {
+            makeReferral("tenant", "OPEN-1");
+            Row closed = makeReferral("owner", "SHUT-1");
+            db.run("UPDATE referral_codes SET is_active = 0 WHERE id = ?", closed.id());
+            client.login(makeUser("boss", "admin"));
+            assertThat(client.get("/dashboard/").num("active_codes")).isEqualTo(1);
+        }
+
+        @Test
         @DisplayName("gives the wrong role a 403")
         void wrongRole() {
             client.login(makeUser("tina", "tenant"));

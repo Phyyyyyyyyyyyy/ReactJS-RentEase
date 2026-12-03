@@ -55,7 +55,6 @@ function UserForm({ account }) {
       <BackLink to="/admin/users">Users & Access</BackLink>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">Users & Access</span>
           <h1>{account ? `Edit ${account.full_name}` : 'Add an account'}</h1>
           <p>{account ? `@${account.username}` : 'Create an account with any role, including Admin and Property Manager.'}</p>
         </div>

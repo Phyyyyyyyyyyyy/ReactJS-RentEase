@@ -78,12 +78,12 @@ export default function ProfileEdit() {
   return (
     <div className="page-stack narrow-page">
       <div className="page-heading">
-        <div><span className="eyebrow">User profile</span><h1>Edit profile</h1><p>Update your name, contact details, and photo.</p></div>
+        <div><h1>Edit profile</h1><p>Update your name, contact details, and photo.</p></div>
       </div>
       <div className="profile-layout">
         <ProfileCard user={user} />
         <section className="panel">
-          <div className="panel-heading"><div><span className="eyebrow">Profile information</span><h2>Edit account details</h2></div></div>
+          <div className="panel-heading"><h2>Edit account details</h2></div>
           <form className="form-stack" onSubmit={onSubmit} noValidate>
             <FormErrors errors={errors} />
             <div className="form-grid two">

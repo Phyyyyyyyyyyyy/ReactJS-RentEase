@@ -9,17 +9,6 @@ export function Avatar({ user, className = 'avatar' }) {
   return <div className={className}>{user.initials}</div>;
 }
 
-/** Pinging amber "needs your attention" dot. */
-export function PingDot({ label, className = '' }) {
-  return (
-    <span className={`relative flex size-2.5 shrink-0 ${className}`} title={label}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
-      <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
-
 const NEXT_THEME = { system: 'light', light: 'dark', dark: 'system' };
 const THEME_LABEL = { system: 'match device', light: 'light', dark: 'dark' };
 
@@ -144,14 +133,14 @@ export function LoadError({ error }) {
       : error.status >= 500 ? '500 · Server error' : 'Could not load this page';
   return (
     <EmptyState icon="file" title={title} text={error.message}>
-      <Link to="/dashboard" className="mt-5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">Back to dashboard</Link>
+      <Link to="/dashboard" className="mt-5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white no-underline hover:bg-brand-dark">Back to dashboard</Link>
     </EmptyState>
   );
 }
 
 export function EmptyState({ icon, title, text, children, as: Tag = 'section' }) {
   return (
-    <Tag className="grid place-items-center rounded-[20px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-500">
+    <Tag className="grid place-items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-500">
       <span className="grid size-16 place-items-center rounded-2xl bg-brand-50 text-brand ring-8 ring-brand-50/40">
         <Icon name={icon} size={30} />
       </span>
@@ -166,15 +155,12 @@ export function BackLink({ to, children }) {
   return <Link to={to} className="w-fit text-sm font-semibold text-brand no-underline hover:underline">← {children}</Link>;
 }
 
-/** The small uppercase label (with an amber dot) + big heading used at the top of most pages. */
-export function PageHeader({ eyebrow, title, text, children }) {
+/** The heading (and optional line of text and buttons) at the top of most pages. */
+export function PageHeader({ title, text, children }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand">
-          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />{eyebrow}
-        </span>
-        <h1 className="m-0 mt-1.5 text-[26px] font-bold leading-tight tracking-tight text-slate-900">{title}</h1>
+        <h1 className="m-0 text-[26px] font-bold leading-tight tracking-tight text-slate-900">{title}</h1>
         {text && <p className="m-0 mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">{text}</p>}
       </div>
       {children}
@@ -191,11 +177,11 @@ const APPLICATION_BADGES = {
 
 export function ApplicationBadge({ status }) {
   const [classes, label] = APPLICATION_BADGES[status] || APPLICATION_BADGES.withdrawn;
-  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${classes}`}>{label}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset ${classes}`}>{label}</span>;
 }
 
 /** Pill links that filter a list by status (with counts). */
-export function StatusTabs({ tabs, current, onChange, pingLabel }) {
+export function StatusTabs({ tabs, current, onChange }) {
   return (
     <nav className="flex flex-wrap gap-2">
       {tabs.map((tab) => {
@@ -203,9 +189,8 @@ export function StatusTabs({ tabs, current, onChange, pingLabel }) {
         return (
           <button key={tab.value || 'all'} type="button" onClick={() => onChange(tab.value)}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-              active ? 'border-brand bg-brand text-white shadow-sm shadow-brand/20' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-slate-800'}`}>
+              active ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-slate-800'}`}>
             {tab.label} <span className={active ? 'text-white/75' : 'text-slate-400'}>{tab.count}</span>
-            {tab.value === 'pending' && tab.count > 0 && <PingDot label={pingLabel} />}
           </button>
         );
       })}
@@ -213,19 +198,12 @@ export function StatusTabs({ tabs, current, onChange, pingLabel }) {
   );
 }
 
-/** Rotating card colors for property listings: brand teal, sage, amber. */
-export const CARD_GRADIENTS = [
-  'bg-gradient-to-br from-[#0f4c5c] to-[#4c939c]',
-  'bg-gradient-to-br from-[#2f5f52] to-[#6fa08b]',
-  'bg-gradient-to-br from-[#a8651a] to-[#f2a541]',
-];
-
 /** "Rent-to-own · ₱3,000,000 over 12 yrs · Every 2 months" under a unit's name. */
 export function UnitTerms({ unit }) {
   const rentToOwn = unit.listing_type === 'rent_to_own';
   if (!rentToOwn && (unit.payment_interval_months || 1) === 1) return null;
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
       {rentToOwn && (
         <span className="rounded-full bg-violet-50 px-2 py-0.5 font-bold text-violet-700 ring-1 ring-inset ring-violet-200/70">
           Rent-to-own · {peso(unit.contract_price)} over {unit.term_years} yr{Number(unit.term_years) === 1 ? '' : 's'}

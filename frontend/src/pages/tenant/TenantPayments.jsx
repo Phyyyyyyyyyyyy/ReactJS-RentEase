@@ -19,7 +19,7 @@ export default function TenantPayments() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Monthly rent" title="Rent & payments"
+      <PageHeader title="Rent & payments"
         text="Rent is billed every month and due on the last day of the month. Pay your owner through GCash, or pay in person and they will record it." />
 
       {error && <LoadError error={error} />}
@@ -35,7 +35,7 @@ export default function TenantPayments() {
           )}
 
           {data.history.length > 0 && (
-            <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
               <h2 className="m-0 text-base font-bold text-slate-900">Payment history</h2>
               <ul className="m-0 mt-3 grid list-none gap-0 p-0">
                 {data.history.map((p) => (
@@ -76,12 +76,12 @@ function LedgerCard({ ledger }) {
   const overdue = positive(ledger.overdue);
 
   return (
-    <section className="grid gap-5 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+    <section className="grid gap-5 rounded-2xl border border-line bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="m-0 text-lg font-bold text-slate-900">{t.unit.property.name} · {t.unit.name}</h2>
-            {!ledger.active && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Tenancy ended</span>}
+            {!ledger.active && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">Tenancy ended</span>}
           </div>
           <p className="m-0 mt-0.5 text-sm text-slate-500">
             {peso(t.lease?.monthly_rent ?? t.unit.monthly_rent)}/month · Owner: {owner.full_name}{owner.phone && ` · ${owner.phone}`}
@@ -94,7 +94,7 @@ function LedgerCard({ ledger }) {
         {(balance || ledger.active) && (
           <div className="flex flex-wrap gap-2">
             {owner.accepts_gcash && (
-              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 transition hover:bg-brand-dark">
+              <Link to={`/payments/${t.id}/gcash`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline transition hover:bg-brand-dark">
                 <Icon name="phone" size={16} />Pay with GCash
               </Link>
             )}
@@ -109,14 +109,14 @@ function LedgerCard({ ledger }) {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={`rounded-xl ${balanceTone(ledger)} p-4`}>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Balance due</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Balance due</span>
           <strong className={`mt-1 block text-2xl font-bold ${overdue ? 'text-red-700' : balance ? 'text-accent-700' : 'text-emerald-700'}`}>{peso(ledger.balance)}</strong>
           <small className="text-xs text-slate-500">
             {overdue ? `${peso(ledger.overdue)} overdue` : balance ? `due ${formatDate(ledger.current?.due_date, 'F j')}` : "You're all paid up"}
           </small>
         </div>
         <div className="rounded-xl bg-slate-50 p-4">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">This month</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">This month</span>
           {ledger.current ? (
             <>
               <strong className="mt-1 block text-2xl font-bold text-slate-900">{ledger.current.label}</strong>
@@ -134,13 +134,13 @@ function LedgerCard({ ledger }) {
         <div className="rounded-xl bg-slate-50 p-4">
           {ledger.pending_count > 0 ? (
             <>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Awaiting confirmation</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Awaiting confirmation</span>
               <strong className="mt-1 block text-2xl font-bold text-accent-700">{peso(ledger.pending_total)}</strong>
               <small className="text-xs text-slate-500">{ledger.pending_count} GCash payment{plural(ledger.pending_count)} for the owner to check</small>
             </>
           ) : (
             <>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Advance credit</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Advance credit</span>
               <strong className="mt-1 block text-2xl font-bold text-slate-900">{peso(ledger.credit)}</strong>
               <small className="text-xs text-slate-500">
                 {ledger.months_covered ? `covers about ${ledger.months_covered} more month${plural(ledger.months_covered)}`

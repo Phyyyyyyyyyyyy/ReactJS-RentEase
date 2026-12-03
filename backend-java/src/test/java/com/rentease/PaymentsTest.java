@@ -418,4 +418,48 @@ class PaymentsTest extends ApiTest {
         assertThat(r.size("rent")).isEqualTo(1);
         assertThat(List.of(r.str("rent.0.balance"), r.str("rent.0.overdue"))).containsExactly("24000.00", "16000.00");
     }
+
+    @Test
+    @DisplayName("dashboard: lists the tenant's applications (open ones first) and latest payments")
+    void tenantDashboardLists() {
+        Row other = makeUnit(makeProperty(otherOwner, "Banilad Homes"), "B1", 9000, "vacant");
+        makeApplication(tenant, other);
+        pay(2000);
+        Response r = client.get("/dashboard/");
+        assertThat(pluck(r, "applications", "status")).containsExactly("pending", "approved");
+        assertThat(List.of(r.str("applications.0.property_name"), r.str("applications.0.unit_name"),
+            r.str("applications.0.monthly_rent"))).containsExactly("Banilad Homes", "B1", "9000.00");
+        assertThat(r.size("recent_payments")).isEqualTo(1);
+        assertThat(r.str("recent_payments.0.amount")).isEqualTo("2000.00");
+        assertThat(r.isNull("rent.0.lease_end")).isTrue(); // approved without a lease record
+    }
+
+    @Test
+    @DisplayName("dashboard: shows owners the payments to confirm, overdue rent, and how full each property is")
+    void ownerDashboard() {
+        pay(5000, "pending", "gcash", REF);
+        pay(3000); // confirmed today, applied to the oldest month
+        client.login(owner);
+        Response r = client.get("/dashboard/");
+        assertThat(r.size("pending_payments")).isEqualTo(1);
+        assertThat(r.str("pending_payments.0.amount")).isEqualTo("5000.00");
+        assertThat(r.str("received_this_month")).isEqualTo("3000.00");
+        assertThat(List.of(r.str("outstanding"), r.str("overdue_total"))).containsExactly("21000.00", "13000.00");
+        assertThat(List.of(r.size("overdue_rent"), r.num("overdue_count"))).containsExactly(1, 1L);
+        assertThat(r.num("overdue_rent.0.tenancy_id")).isEqualTo(tenancyRow.id());
+        assertThat(r.str("overdue_rent.0.overdue")).isEqualTo("13000.00");
+        assertThat(r.num("occupied_units")).isEqualTo(1);
+        assertThat(r.size("properties")).isEqualTo(1);
+        assertThat(List.of(r.str("properties.0.name"), String.valueOf(r.num("properties.0.units")),
+            String.valueOf(r.num("properties.0.occupied")), String.valueOf(r.num("properties.0.vacant"))))
+            .containsExactly("Lahug Apartments", "1", "1", "0");
+
+        // Another owner sees none of it.
+        client.login(otherOwner);
+        Response other = client.get("/dashboard/");
+        assertThat(List.of(other.size("pending_payments"), other.size("overdue_rent"), other.size("properties")))
+            .containsExactly(0, 0, 0);
+        assertThat(other.str("received_this_month")).isEqualTo("0.00");
+        assertThat(other.num("overdue_count")).isZero();
+    }
 }

@@ -28,15 +28,13 @@ export default function Register() {
   return (
     <AuthLayout title="Create account" visualClass="register-visual" visual={(
       <div className="auth-copy">
-        <span className="eyebrow light">Account registration</span>
-        <h1>Start with the portal that matches your rental role.</h1>
-        <p>Signing up needs a referral code from a RentEase administrator. The code sets your account type: tenant, property owner, or property manager.</p>
+        <h1>You'll need a referral code to join.</h1>
+        <p>Get one from a RentEase administrator. The code decides whether your account is for a tenant, a property owner, or a property manager.</p>
       </div>
     )}>
       <form className="auth-card wide-auth-card" onSubmit={onSubmit} noValidate>
         <div className="auth-card-heading">
-          <span className="eyebrow">Create account</span>
-          <h2>Register for RentEase</h2>
+          <h2>Create your account</h2>
           <p>All fields are required, including your referral code.</p>
         </div>
         <Messages />

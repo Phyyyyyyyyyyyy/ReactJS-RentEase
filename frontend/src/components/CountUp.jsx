@@ -3,16 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * A number that counts up to its value (and glides to a new value when it changes),
- * e.g. money totals after a payment is confirmed. `format` turns the number into text.
+ * A number that glides to its new value when it changes on screen, e.g. the money totals
+ * when the date range changes. It shows the real value straight away when the page opens
+ * (no counting up from zero). `format` turns the number into text.
  */
 export default function CountUp({ value, format = (n) => String(Math.round(n)), duration = 650 }) {
   const target = Number(value) || 0;
-  const [shown, setShown] = useState(reduceMotion() ? target : 0);
+  const [shown, setShown] = useState(target);
   const from = useRef(shown);
 
   useEffect(() => {
+    if (from.current === target) return undefined; // already showing it
     if (reduceMotion()) {
+      from.current = target;
       setShown(target);
       return undefined;
     }

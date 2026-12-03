@@ -31,7 +31,7 @@ export default function Notifications() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Inbox" title="Notifications" text="Updates about your applications, payments, leases, and rent.">
+      <PageHeader title="Notifications" text="Updates about your applications, payments, leases, and rent.">
         {data?.unread > 0 && (
           <BusyButton type="button" className="secondary-button cursor-pointer" busy={busyKey === 'read-all'} busyText="Marking…" onClick={readAll}>
             Mark all as read

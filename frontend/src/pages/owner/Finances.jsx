@@ -44,13 +44,13 @@ export default function Finances() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Property owner" title="Finances" text="Rent received, expenses, and net income for your properties.">
+      <PageHeader title="Finances" text="Rent received, expenses, and net income for your properties.">
         <a className="secondary-button inline-flex items-center gap-2" href={`/api/owner/reports/export/?${range}`} download>
           <Icon name="file" size={16} />Export CSV
         </a>
       </PageHeader>
 
-      <section className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <section className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4">
         <label className="grid gap-1 text-xs font-semibold text-slate-600">From
           <input type="date" value={start} max={end} onChange={(e) => e.target.value && setRange(e.target.value, end)} />
         </label>
@@ -83,14 +83,14 @@ function Report({ r, changes }) {
   const netTone = Number(r.net) < 0 ? 'text-red-700' : 'text-emerald-700';
   return (
     <>
-      <section className="stagger grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-3">
         <Card label="Rent received" value={<CountUp value={r.total_income} format={peso} />} note="confirmed payments" tone="text-slate-900" />
         <Card label="Expenses" value={<CountUp value={r.total_expenses} format={peso} />} note="recorded expenses" tone="text-slate-900" />
         <Card label="Net income" value={<CountUp value={r.net} format={peso} />} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
       </section>
       <MonthlyChart changes={changes} />
       <section className="panel">
-        <div className="panel-heading"><div><span className="eyebrow">By property</span><h2>Income and expenses</h2></div></div>
+        <div className="panel-heading"><h2>Income and expenses by property</h2></div>
         <div className="table-wrap">
           <table className="compact-table">
             <thead><tr><th>Property</th><th>Rent received</th><th>Payments</th><th>Expenses</th><th>Net</th></tr></thead>
@@ -122,8 +122,8 @@ function Report({ r, changes }) {
 
 function Card({ label, value, note, tone }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</span>
       <strong className={`mt-1 block text-2xl font-bold ${tone}`}>{value}</strong>
       <span className="text-xs text-slate-400">{note}</span>
     </div>
@@ -147,7 +147,7 @@ function ExpenseForm({ properties, categories, today, onSaved }) {
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-line bg-white p-5">
       <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-bold text-slate-900"><Icon name="cash" size={20} />Record an expense</h2>
       <form className="form-stack" onSubmit={onSubmit} noValidate>
         <FormErrors errors={errors} />
@@ -180,7 +180,7 @@ function ExpenseList({ data, onChange }) {
   return (
     <section className="panel">
       <div className="panel-heading">
-        <div><span className="eyebrow">This period</span><h2>Expenses · {peso(data.total)}</h2></div>
+        <h2>Expenses · {peso(data.total)}</h2>
       </div>
       <div className="table-wrap">
         <table className="compact-table">

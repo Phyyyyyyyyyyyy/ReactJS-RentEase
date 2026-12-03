@@ -60,7 +60,7 @@ function GCashForm({ data }) {
     <div className="grid gap-6">
       <BackLink to="/payments">Rent &amp; payments</BackLink>
       <div>
-        <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">{t.unit.property.name} · {t.unit.name}</span>
+        <span className="text-sm font-semibold text-slate-500">{t.unit.property.name} · {t.unit.name}</span>
         <h1 className="m-0 mt-1 text-2xl font-bold tracking-tight text-slate-900">Pay rent with GCash</h1>
         <p className="m-0 mt-1 text-sm text-slate-500">
           Send the money to your owner in the GCash app, then enter the reference number from your receipt. Your balance updates once the owner confirms it.
@@ -68,25 +68,25 @@ function GCashForm({ data }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <section className="grid content-start gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <section className="grid content-start gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">1</span>
             <h2 className="m-0 text-base font-bold text-slate-900">Send to your owner's GCash</h2>
           </div>
           <dl className="m-0 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">GCash number</dt>
+              <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">GCash number</dt>
               <dd className="m-0 mt-0.5 flex items-center gap-2">
                 <strong className="font-mono text-xl tracking-wide text-slate-900">{gcash.number}</strong>
                 <CopyButton text={gcash.number} />
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Account name</dt>
+              <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Account name</dt>
               <dd className="m-0 mt-0.5 font-semibold text-slate-800">{gcash.name}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Amount due now</dt>
+              <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Amount due now</dt>
               <dd className="m-0 mt-0.5 font-semibold text-slate-800">
                 {peso(ledger.balance)}
                 {positive(ledger.overdue) && <span className="text-xs font-bold text-red-600"> ({peso(ledger.overdue)} overdue)</span>}
@@ -104,7 +104,7 @@ function GCashForm({ data }) {
           </p>
         </section>
 
-        <section className="grid content-start gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+        <section className="grid content-start gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">2</span>
             <h2 className="m-0 text-base font-bold text-slate-900">Enter your GCash receipt</h2>

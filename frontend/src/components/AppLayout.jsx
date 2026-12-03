@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { asset, ROLE_MENUS } from '../lib/constants';
 import ErrorBoundary from './ErrorBoundary';
 import Icon from './Icon';
-import { Avatar, BusyButton, Messages, PingDot, ThemeToggle } from './ui';
+import { Avatar, BusyButton, Messages, ThemeToggle } from './ui';
 
 const PageTitleContext = createContext(() => {});
 
@@ -26,7 +26,7 @@ function NotificationBell({ count }) {
     <Link to="/notifications" className="icon-button relative" aria-label={label} title={label}>
       <Icon name="bell" size={18} />
       {count > 0 && (
-        <span key={count} className="badge-pop absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+        <span key={count} className="badge-pop absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-none text-white">
           {count > 99 ? '99+' : count}
         </span>
       )}
@@ -34,7 +34,7 @@ function NotificationBell({ count }) {
   );
 }
 
-function SignOutButton({ className, compact }) {
+function SignOutButton({ className }) {
   const { setUser } = useAuth();
   const { flash, notify } = useFlash();
   const navigate = useNavigate();
@@ -56,8 +56,8 @@ function SignOutButton({ className, compact }) {
 
   return (
     <BusyButton type="button" className={className} busy={busy} busyText="Signing out…" onClick={onClick}>
-      <Icon name="logout" size={compact ? 16 : 19} />
-      {compact ? <span>Sign out</span> : 'Sign out'}
+      <Icon name="logout" size={19} />
+      Sign out
     </BusyButton>
   );
 }
@@ -104,13 +104,16 @@ export default function AppLayout() {
               return (
                 <NavLink key={item.label} to={item.to} className={({ isActive }) => (isActive ? 'active' : '')}>
                   {content}
-                  {count > 0 && <PingDot className="ml-auto" label={`${count} ${item.badgeLabel}`} />}
+                  {count > 0 && (
+                    <span className="nav-count" title={`${count} ${item.badgeLabel}`}>
+                      {count > 99 ? '99+' : count}<span className="sr-only"> {item.badgeLabel}</span>
+                    </span>
+                  )}
                 </NavLink>
               );
             })}
           </nav>
           <div className="sidebar-footer">
-            <div className="scope-pill"><span>Phase</span><strong>Accounts</strong></div>
             <SignOutButton className="logout-button" />
           </div>
         </aside>
@@ -121,22 +124,19 @@ export default function AppLayout() {
               <Icon name="menu" />
             </button>
             <img className="topbar-mark" src={asset('brand/rentease-mark.svg')} alt="" width="28" height="28" />
-            <div className="topbar-title"><span>RentEase</span><strong>{heading}</strong></div>
+            <div className="topbar-title"><strong>{heading}</strong></div>
             <ThemeToggle className="topbar-theme-toggle" />
             <NotificationBell count={badges.unread_notifications || 0} />
             <Link className="topbar-user" to="/profile">
               <Avatar user={user} className="avatar avatar-small" />
               <span>{user.full_name}</span>
             </Link>
-            <div className="topbar-logout">
-              <SignOutButton className="secondary-button compact" compact />
-            </div>
           </header>
           <div className="content-area">
             <Messages />
             <ErrorBoundary resetKey={location.pathname}>
-              {/* Keyed by the page's address, so each page plays its entrance once. */}
-              <div key={location.pathname} className="page-enter">
+              {/* Keyed by the page's address, so each page starts fresh. */}
+              <div key={location.pathname}>
                 <Outlet />
               </div>
             </ErrorBoundary>

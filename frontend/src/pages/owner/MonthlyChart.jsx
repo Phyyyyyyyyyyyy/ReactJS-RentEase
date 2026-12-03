@@ -50,7 +50,7 @@ export default function MonthlyChart({ changes = 0 }) {
   return (
     <section className="panel">
       <div className="panel-heading flex-wrap gap-3">
-        <div><span className="eyebrow">Month by month</span><h2>Rent received vs. expenses</h2></div>
+        <h2>Rent received vs. expenses, by month</h2>
         <div className="flex gap-2" role="group" aria-label="How many months">
           {[6, 12].map((n) => (
             <button key={n} type="button" onClick={() => setCount(n)} aria-pressed={count === n}

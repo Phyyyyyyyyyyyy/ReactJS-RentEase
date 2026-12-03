@@ -32,7 +32,7 @@ export default function Statement() {
         </div>
       </div>
 
-      <article className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none">
+      <article className="rounded-2xl border border-line bg-white p-6 sm:p-8 print:border-0 print:p-0">
         <h1 className="m-0 text-center text-xl font-bold text-slate-900">Statement of Account</h1>
         <dl className="m-0 mt-6 grid gap-1.5 text-sm">
           <Info label="Date" value={`As of ${formatDate(s.as_of, 'F j, Y')}`} />

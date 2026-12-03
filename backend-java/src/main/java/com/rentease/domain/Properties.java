@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.rentease.db.Row;
+import com.rentease.media.ImageType;
 import com.rentease.util.Fmt;
 
 /** Properties, units and applications: shared rules and the JSON shapes the React app reads. */
@@ -38,6 +39,23 @@ public final class Properties {
         return "(" + alias + ".owner_id = ? OR " + alias + ".manager_id = ?)";
     }
 
+    /** Photos per property, and the largest photo accepted. */
+    public static final int MAX_PHOTOS = 10;
+    public static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
+
+    /** SQL column: the cover photo (first by sort order) of property `p`, as cover_photo. */
+    public static final String COVER_PHOTO = "(SELECT ph.path FROM property_photos ph WHERE ph.property_id = p.id"
+        + " ORDER BY ph.sort_order, ph.id LIMIT 1) AS cover_photo";
+
+    public static final String PHOTOS_SELECT = "SELECT * FROM property_photos WHERE property_id = ? ORDER BY sort_order, id";
+
+    public static Map<String, Object> photoJson(Row photo) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", photo.get("id"));
+        data.put("url", ImageType.fileUrl(photo.str("path")));
+        return data;
+    }
+
     public static final String MANAGER_JOIN = "LEFT JOIN users m ON m.id = p.manager_id";
     public static final String MANAGER_COLUMNS = """
         m.username AS m_username, m.first_name AS m_first_name, m.last_name AS m_last_name,
@@ -68,6 +86,7 @@ public final class Properties {
             if (p.has(extra)) data.put(extra, p.num(extra));
         }
         if (p.has("min_rent")) data.put("min_rent", Fmt.money(p.lng("min_rent")));
+        if (p.has("cover_photo")) data.put("cover", ImageType.fileUrl(p.str("cover_photo")));
         // The assigned Property Manager, when the query joined it in.
         if (p.has("m_username")) {
             data.put("manager", p.get("manager_id") != null

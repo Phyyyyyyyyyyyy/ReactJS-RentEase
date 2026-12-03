@@ -15,7 +15,7 @@ export default function ReferralCodes() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Administrator" title="Referral codes"
+      <PageHeader title="Referral codes"
         text="People need a referral code to create an account. Each code gives one role and works until you disable it." />
       {error && <LoadError error={error} />}
       {!data && !error && <PageSkeleton />}
@@ -45,7 +45,7 @@ function CreateCode({ roles, onCreated }) {
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-line bg-white p-5">
       <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-bold text-slate-900"><Icon name="key" size={20} />New referral code</h2>
       <form className="form-stack" onSubmit={onSubmit} noValidate>
         <FormErrors errors={errors} />

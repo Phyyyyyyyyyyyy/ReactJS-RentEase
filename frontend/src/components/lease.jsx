@@ -13,7 +13,7 @@ const STATE_STYLE = {
 };
 
 export function LeaseBadge({ lease }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${STATE_STYLE[lease.status]}`}>{lease.status_display}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATE_STYLE[lease.status]}`}>{lease.status_display}</span>;
 }
 
 /** One line about the lease, for the tenant. */
@@ -71,10 +71,10 @@ export function LeaseManager({ lease, unitName, onChange }) {
   };
 
   return (
-    <section className="grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <section className="grid gap-4 rounded-2xl border border-line bg-white p-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Lease</span>
+          <h2 className="m-0 text-base font-bold text-slate-900">Lease</h2>
           <LeaseBadge lease={lease} />
         </div>
         <Fact label="Term" value={`${formatDate(lease.start_date, 'M j, Y')} – ${formatDate(lease.end_date, 'M j, Y')}`} />
@@ -123,7 +123,7 @@ export function LeaseManager({ lease, unitName, onChange }) {
 function Fact({ label, value }) {
   return (
     <div>
-      <span className="block text-[11px] text-slate-400">{label}</span>
+      <span className="block text-xs text-slate-400">{label}</span>
       <strong className="text-sm text-slate-800">{value}</strong>
     </div>
   );

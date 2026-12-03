@@ -88,6 +88,16 @@ public class Schema {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS unique_unit_name_per_property ON units (property_id, LOWER(name));
 
+        -- Photos of a property, shown to tenants. The one with the lowest sort_order is the cover.
+        CREATE TABLE IF NOT EXISTS property_photos (
+          id BIGSERIAL PRIMARY KEY,
+          property_id BIGINT NOT NULL REFERENCES properties (id) ON DELETE CASCADE,
+          path TEXT NOT NULL,
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS property_photos_property ON property_photos (property_id, sort_order);
+
         CREATE TABLE IF NOT EXISTS applications (
           id BIGSERIAL PRIMARY KEY,
           tenant_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -182,7 +192,8 @@ public class Schema {
         """;
 
     static final List<String> APP_TABLES = List.of("users", "sessions", "referral_codes", "properties", "units",
-        "applications", "leases", "expenses", "notifications", "rent_charges", "payments", "gcash_checkouts");
+        "applications", "leases", "expenses", "notifications", "rent_charges", "payments", "gcash_checkouts",
+        "property_photos");
 
     /** Keep RentEase tables reachable only through the backend's own connection (Supabase's anon/authenticated roles get nothing). */
     public static final String SUPABASE_LOCKDOWN = """

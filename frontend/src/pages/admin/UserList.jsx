@@ -21,7 +21,7 @@ export default function UserList() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Administrator" title="Users & Access"
+      <PageHeader title="Users & Access"
         text="Create accounts, change roles, reset passwords, and deactivate accounts.">
         <div className="flex flex-wrap gap-2">
           <Link className="secondary-button" to="/admin/referral-codes">Referral codes</Link>

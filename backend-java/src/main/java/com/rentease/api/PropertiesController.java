@@ -1,10 +1,13 @@
 package com.rentease.api;
 
 import static com.rentease.domain.Properties.APPLICATION_SELECT;
+import static com.rentease.domain.Properties.COVER_PHOTO;
 import static com.rentease.domain.Properties.MANAGER_COLUMNS;
 import static com.rentease.domain.Properties.MANAGER_JOIN;
+import static com.rentease.domain.Properties.PHOTOS_SELECT;
 import static com.rentease.domain.Properties.runs;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +33,9 @@ import com.rentease.http.Endpoint;
 import com.rentease.http.Form;
 import com.rentease.http.Query;
 import com.rentease.http.RequestData;
+import com.rentease.http.UploadedFile;
+import com.rentease.media.ImageType;
+import com.rentease.media.MediaStorage;
 import com.rentease.util.Fmt;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,11 +58,13 @@ public class PropertiesController {
     private final Db db;
     private final Leases leases;
     private final Notifications notifications;
+    private final MediaStorage media;
 
-    public PropertiesController(Db db, Leases leases, Notifications notifications) {
+    public PropertiesController(Db db, Leases leases, Notifications notifications, MediaStorage media) {
         this.db = db;
         this.leases = leases;
         this.notifications = notifications;
+        this.media = media;
     }
 
     // ------------------------------------------------------------- helpers
@@ -176,6 +184,11 @@ public class PropertiesController {
             LIMIT 1""".formatted(where), value) != null;
     }
 
+    /** A property's photos, cover first. */
+    private List<Map<String, Object>> photos(long propertyId) {
+        return db.all(PHOTOS_SELECT, propertyId).stream().map(Properties::photoJson).toList();
+    }
+
     /** Status tabs with counts, and the list filtered to the chosen status. */
     private record ApplicationList(String status, List<Map<String, Object>> tabs, List<Row> rows) {}
 
@@ -243,11 +256,11 @@ public class PropertiesController {
             }
         }
         List<Row> properties = db.all("""
-            SELECT p.*, %s AS vacant_count, COUNT(u.id) AS unit_count, %s AS min_rent
+            SELECT p.*, %s AS vacant_count, COUNT(u.id) AS unit_count, %s AS min_rent, %s
             FROM properties p JOIN units u ON u.property_id = p.id
             %s
             GROUP BY p.id%s
-            ORDER BY CASE WHEN %s > 0 THEN 0 ELSE 1 END, p.name, p.id""".formatted(vacant, minRent,
+            ORDER BY CASE WHEN %s > 0 THEN 0 ELSE 1 END, p.name, p.id""".formatted(vacant, minRent, COVER_PHOTO,
                 where.isEmpty() ? "" : "WHERE " + String.join(" AND ", where),
                 having.isEmpty() ? "" : " HAVING " + String.join(" AND ", having), vacant), params.toArray());
         Map<String, Object> result = new LinkedHashMap<>();
@@ -272,6 +285,7 @@ public class PropertiesController {
         ownerJson.put("phone", owner.get("phone"));
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("property", Properties.propertyJson(prop));
+        result.put("photos", photos(prop.id()));
         result.put("owner", ownerJson);
         result.put("units", units.stream().map(Properties::unitJson).toList());
         result.put("pending_unit_ids", pending.stream().map(r -> r.get("unit_id")).toList());
@@ -393,12 +407,12 @@ public class PropertiesController {
     @GetMapping("/api/owner/properties/")
     public Map<String, Object> ownerProperties(@CurrentUser Row user) {
         List<Row> properties = db.all("""
-            SELECT p.*, %s,
+            SELECT p.*, %s, %s,
               (SELECT COUNT(*) FROM units u WHERE u.property_id = p.id) AS unit_count,
               (SELECT COUNT(*) FROM units u WHERE u.property_id = p.id AND u.status = 'vacant') AS vacant_count,
               (SELECT COUNT(*) FROM applications a JOIN units u ON u.id = a.unit_id
                 WHERE u.property_id = p.id AND a.status = 'pending') AS pending_count
-            FROM properties p %s WHERE %s ORDER BY p.name, p.id""".formatted(MANAGER_COLUMNS, MANAGER_JOIN, runs("p")),
+            FROM properties p %s WHERE %s ORDER BY p.name, p.id""".formatted(MANAGER_COLUMNS, COVER_PHOTO, MANAGER_JOIN, runs("p")),
             user.id(), user.id());
         return Map.of("properties", properties.stream().map(Properties::propertyJson).toList());
     }
@@ -434,6 +448,7 @@ public class PropertiesController {
             FROM units u WHERE u.property_id = ? ORDER BY u.name, u.id""", prop.id());
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("property", Properties.propertyJson(prop));
+        result.put("photos", photos(prop.id()));
         result.put("units", units.stream().map(Properties::unitJson).toList());
         result.put("can_edit", "owner".equals(user.str("role")));
         return result;
@@ -468,11 +483,91 @@ public class PropertiesController {
     @DeleteMapping("/api/owner/properties/{id}/")
     public Map<String, Object> deleteProperty(@PathVariable String id, @CurrentUser Row user) {
         Row prop = ownProperty(id, user);
-        db.tx(() -> {
+        List<String> photoPaths = db.tx(() -> {
             if (hasTenancyRecords("u.property_id = ?", prop.id())) throw ApiException.fail(protectedMessage(prop.str("name")));
+            List<String> paths = db.all(PHOTOS_SELECT, prop.id()).stream().map(p -> p.str("path")).toList();
             db.run("DELETE FROM properties WHERE id = ?", prop.id());
+            return paths;
         });
+        photoPaths.forEach(media::remove);
         return Map.of("message", prop.str("name") + " deleted.");
+    }
+
+    // ------------------------------------------------------------------ photos
+
+    /**
+     * The owner adds one photo per request (the page sends several one after another).
+     * The first photo becomes the cover; later ones go to the end.
+     */
+    @Endpoint(roles = "owner", uploads = true)
+    @PostMapping("/api/owner/properties/{id}/photos/")
+    public ResponseEntity<Map<String, Object>> addPhoto(@PathVariable String id, @CurrentUser Row user, RequestData body)
+            throws IOException {
+        Row prop = ownProperty(id, user);
+        Form form = body.form();
+        UploadedFile file = form.file("photo");
+        if (file == null) form.error("photo", "Choose a photo to upload.");
+        else if (ImageType.of(file) == null) form.error("photo", ImageType.INVALID_IMAGE);
+        else if (file.size() > Properties.MAX_PHOTO_BYTES) form.error("photo", "Each photo must be 5 MB or smaller.");
+        form.check();
+        String full = "A property can have up to " + Properties.MAX_PHOTOS + " photos. Remove one to add another.";
+        if (db.get("SELECT COUNT(*) AS n FROM property_photos WHERE property_id = ?", prop.id()).num("n") >= Properties.MAX_PHOTOS) {
+            throw ApiException.formErrors(Map.of("photo", List.of(full)));
+        }
+        String path = media.save("property_photos", file);
+        try {
+            db.tx(() -> {
+                // Locking the property makes two uploads at once count one after the other.
+                db.get("SELECT id FROM properties WHERE id = ? FOR UPDATE", prop.id());
+                Row taken = db.get("SELECT COUNT(*) AS n, COALESCE(MAX(sort_order), -1) AS last FROM property_photos WHERE property_id = ?",
+                    prop.id());
+                if (taken.num("n") >= Properties.MAX_PHOTOS) throw ApiException.formErrors(Map.of("photo", List.of(full)));
+                db.insert("INSERT INTO property_photos (property_id, path, sort_order, created_at) VALUES (?, ?, ?, ?)",
+                    prop.id(), path, taken.num("last") + 1, Fmt.nowIso());
+            });
+        } catch (RuntimeException error) {
+            media.remove(path);
+            throw error;
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("photos", photos(prop.id()));
+        result.put("message", "Photo added to " + prop.str("name") + ".");
+        return created(result);
+    }
+
+    private Row ownPhoto(String id, Row user) {
+        Row photo = db.get("""
+            SELECT ph.*, p.name AS property_name FROM property_photos ph JOIN properties p ON p.id = ph.property_id
+            WHERE ph.id = ? AND p.owner_id = ?""", Ids.parse(id), user.id());
+        if (photo == null) throw ApiException.notFound();
+        return photo;
+    }
+
+    /** Make a photo the cover: it moves before all the others. */
+    @Endpoint(roles = "owner")
+    @PostMapping("/api/owner/photos/{id}/cover/")
+    public Map<String, Object> makeCover(@PathVariable String id, @CurrentUser Row user) {
+        Row photo = ownPhoto(id, user);
+        long propertyId = photo.num("property_id");
+        db.run("""
+            UPDATE property_photos SET sort_order = (SELECT MIN(sort_order) - 1 FROM property_photos WHERE property_id = ?)
+            WHERE id = ?""", propertyId, photo.id());
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("photos", photos(propertyId));
+        result.put("message", "Cover photo of " + photo.str("property_name") + " changed.");
+        return result;
+    }
+
+    @Endpoint(roles = "owner")
+    @DeleteMapping("/api/owner/photos/{id}/")
+    public Map<String, Object> deletePhoto(@PathVariable String id, @CurrentUser Row user) {
+        Row photo = ownPhoto(id, user);
+        db.run("DELETE FROM property_photos WHERE id = ?", photo.id());
+        media.remove(photo.str("path"));
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("photos", photos(photo.num("property_id")));
+        result.put("message", "Photo removed from " + photo.str("property_name") + ".");
+        return result;
     }
 
     /** The owner picks a Property Manager for a property (or none). */

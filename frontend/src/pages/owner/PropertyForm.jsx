@@ -65,7 +65,6 @@ function PropertyForm({ property }) {
       <BackLink to={back}>Back</BackLink>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">My properties</span>
           <h1>{property ? `Edit ${property.name}` : 'Add a property'}</h1>
           <p>{property ? 'Update the details tenants see when browsing.' : "Enter the building's details. You'll add its units on the next page."}</p>
         </div>

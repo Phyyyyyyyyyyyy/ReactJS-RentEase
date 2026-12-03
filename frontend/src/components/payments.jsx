@@ -3,13 +3,13 @@ import { formatDate, peso, positive } from '../lib/format';
 
 export function PaymentStatus({ payment }) {
   if (payment.status === 'pending') {
-    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Awaiting confirmation</span>;
+    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-bold text-accent-700">Awaiting confirmation</span>;
   }
   if (payment.status === 'confirmed') {
-    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Confirmed</span>;
+    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Confirmed</span>;
   }
   return (
-    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+    <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700">
       {payment.voided ? 'Voided' : 'Rejected'}
     </span>
   );
@@ -17,15 +17,15 @@ export function PaymentStatus({ payment }) {
 
 function MonthState({ line }) {
   if (line.state === 'paid') {
-    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Paid</span>;
+    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Paid</span>;
   }
   if (line.state === 'overdue') {
-    return <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">Overdue · {peso(line.remaining)} left</span>;
+    return <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700">Overdue · {peso(line.remaining)} left</span>;
   }
   if (line.state === 'partial') {
-    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Partly paid · {peso(line.remaining)} left</span>;
+    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-bold text-accent-700">Partly paid · {peso(line.remaining)} left</span>;
   }
-  return <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(line.due_date, 'M j')}</span>;
+  return <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-dark">Due {formatDate(line.due_date, 'M j')}</span>;
 }
 
 /** Month-by-month rent. With onMarkPaid (owner), each unpaid month gets a "Mark paid" button. */
@@ -35,7 +35,7 @@ export function MonthsTable({ ledger, onMarkPaid }) {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-slate-400">
             <th className="py-2 pr-3 font-bold">Month</th>
             <th className="py-2 pr-3 font-bold">Due</th>
             <th className="py-2 pr-3 text-right font-bold">Rent</th>

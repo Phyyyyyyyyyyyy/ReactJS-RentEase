@@ -46,11 +46,11 @@ export default function AuthLayout({ title, visualClass = '', visual, children }
 
   return (
     <div className="auth-layout">
-      <section className={`auth-visual has-photos ${visualClass}`}>
+      <section className={`auth-visual ${visualClass}`}>
         <AuthSlideshow />
         <div className="auth-visual-inner">
-          <img className="auth-logo auth-logo-light" src={asset('brand/rentease-logo.svg')} alt="RentEase" width="163" height="40" />
-          <img className="auth-logo auth-logo-dark" src={asset('brand/rentease-logo-white.svg')} alt="RentEase" width="163" height="40" />
+          {/* The name as text: the 3D logo below is the only house mark on the page. */}
+          <p className="auth-wordmark">Rent<em>Ease</em></p>
           <LogoEmblem />
           {visual}
         </div>

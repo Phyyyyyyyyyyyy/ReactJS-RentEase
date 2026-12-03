@@ -64,7 +64,6 @@ function UnitForm({ property, unit }) {
       <BackLink to={back}>Back to {property.name}</BackLink>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">{property.name}</span>
           <h1>{unit ? `Edit ${unit.name}` : 'Add a unit'}</h1>
           <p>Set the unit's size, whether it's for rent or rent-to-own, the payment terms, and whether tenants can apply.</p>
         </div>
