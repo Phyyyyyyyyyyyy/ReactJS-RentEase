@@ -3,12 +3,6 @@
 .env.*
 !.env.example
 
-# Local database and uploaded files
-*.sqlite3
-*.sqlite3-shm
-*.sqlite3-wal
-backend/media/
-
 # Node / Vite
 node_modules/
 frontend/dist/

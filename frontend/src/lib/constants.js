@@ -1,4 +1,4 @@
-/** Choices that mirror the backend (backend/src/routes/*.js and backend/src/users.js). */
+/** Choices that mirror the backend (backend-java/src/main/java/com/rentease/api and domain/Users.java). */
 
 export const PROPERTY_TYPES = [
   ['apartment', 'Apartment'],

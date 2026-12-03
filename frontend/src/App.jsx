@@ -44,7 +44,7 @@ export default function App() {
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
           <h1 className="text-xl font-bold">Can't reach the RentEase server</h1>
-          <p className="text-sm text-slate-500">{loadError.message} Start the backend server (npm start in backend/), then reload this page.</p>
+          <p className="text-sm text-slate-500">{loadError.message} Start the API (run.bat, or mvnw spring-boot:run in backend-java/), then reload this page.</p>
         </div>
       </div>
     );
