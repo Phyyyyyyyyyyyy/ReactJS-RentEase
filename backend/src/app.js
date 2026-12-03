@@ -9,6 +9,7 @@ import express from 'express';
 import { config } from './config.js';
 import { csrfProtection, loadUser } from './lib/auth.js';
 import { apiErrorHandler, notFound } from './lib/http.js';
+import { diskStorage, supabaseStorage } from './lib/storage.js';
 import accountsRoutes, { DEFAULT_LIMITS } from './routes/accounts.js';
 import { defaultGateway } from './gcash.js';
 import adminRoutes from './routes/admin.js';
@@ -42,8 +43,16 @@ function contentSecurityPolicy(html) {
   ].join('; ');
 }
 
+/** Where uploaded images go: Supabase Storage when it's configured, otherwise the media folder. */
+export function defaultMedia() {
+  if (config.supabaseUrl && config.supabaseServiceKey) {
+    return supabaseStorage({ url: config.supabaseUrl, key: config.supabaseServiceKey, bucket: config.supabaseBucket });
+  }
+  return diskStorage(config.mediaDir);
+}
+
 export function createApp(db, {
-  mediaDir = config.mediaDir, frontendDist = config.frontendDist, limits, gateway = defaultGateway(),
+  media = defaultMedia(), frontendDist = config.frontendDist, limits, gateway = defaultGateway(),
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -66,10 +75,10 @@ export function createApp(db, {
     res.set('Cache-Control', 'no-store');
     next();
   });
-  api.use(accountsRoutes(db, { mediaDir, limits: { ...DEFAULT_LIMITS, ...limits } }));
+  api.use(accountsRoutes(db, { media, limits: { ...DEFAULT_LIMITS, ...limits } }));
   api.use(referralsRoutes(db));
   api.use(propertiesRoutes(db));
-  api.use(paymentsRoutes(db, { mediaDir }));
+  api.use(paymentsRoutes(db, { media }));
   api.use(gcashRoutes(db, { gateway }));
   api.use(statementsRoutes(db));
   api.use(leasesRoutes(db));
@@ -81,11 +90,7 @@ export function createApp(db, {
   app.use('/api', api);
 
   // ---------------------------------------------------- uploaded images
-  app.use('/media', express.static(mediaDir, { index: false, dotfiles: 'deny', fallthrough: false }));
-  // Missing files and blocked paths (like /media/../) are a plain 404.
-  app.use('/media', (error, req, res, next) => { // eslint-disable-line no-unused-vars
-    res.status(404).type('text').send('Not found');
-  });
+  app.use('/media', media.serve());
 
   // --------------------------------------------------- the built React app
   const index = path.join(frontendDist, 'index.html');

@@ -1,14 +1,11 @@
 /**
  * Uploaded images (profile photos, GCash QR codes, payment receipts).
  *
- * Files are saved under backend/media/<folder>/ and served at /media/...
+ * Where files are kept (a folder, or Supabase Storage) is in storage.js; they are served at /media/...
  * Only real images are accepted (checked from the file's contents, not its
  * name), and the saved file always gets the extension of its actual type, so
  * an upload can never be served back as HTML or a script.
  */
-import { randomBytes } from 'node:crypto';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 
 const SIGNATURES = [
   ['jpg', (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
@@ -25,25 +22,6 @@ export function imageType(file) {
   const buffer = file?.buffer;
   if (!buffer || buffer.length < 12) return null;
   return SIGNATURES.find(([, test]) => test(buffer))?.[0] || null;
-}
-
-/** Save an uploaded image into `folder`; returns its path relative to the media folder. */
-export async function saveImage(mediaDir, folder, file) {
-  const type = imageType(file);
-  const base = path.parse(file.originalname || 'image').name.replace(/[^\w-]+/g, '_').slice(0, 60) || 'image';
-  const name = `${base}_${randomBytes(4).toString('hex')}.${type}`;
-  await mkdir(path.join(mediaDir, folder), { recursive: true });
-  await writeFile(path.join(mediaDir, folder, name), file.buffer);
-  return `${folder}/${name}`;
-}
-
-export async function deleteFile(mediaDir, relative) {
-  if (!relative) return;
-  try {
-    await unlink(path.join(mediaDir, relative));
-  } catch {
-    // already gone
-  }
 }
 
 export const fileUrl = (relative) => (relative ? `/media/${relative}` : null);

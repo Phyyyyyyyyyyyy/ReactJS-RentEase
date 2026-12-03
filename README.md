@@ -110,7 +110,8 @@ The build installs both apps and builds the React app; the API then serves it at
 
 Environment variables:
 
-- `DATABASE_URL` (required for real use): the Supabase **Session pooler** connection string (see *Connect to Supabase*). **Without it, data lives in a SQLite file that Render erases on every deploy and restart.** Uploaded images (profile photos, GCash QR codes, receipt screenshots) are still stored on Render's disk and are erased on restart unless you add a Render Disk.
+- `DATABASE_URL` (required for real use): the Supabase **Session pooler** connection string (see *Connect to Supabase*). **Without it, data lives in a SQLite file that Render erases on every deploy and restart.** Uploaded images (profile photos, GCash QR codes, receipt screenshots) need `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` too (below); without them they are saved on Render's disk and erased on every restart.
+- `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` (required for images): from Supabase **Project Settings > API Keys** (the project URL and the **secret / service_role** key). Images then go to a private Supabase Storage bucket, `rentease-media`, which the app creates on first upload (change the name with `SUPABASE_BUCKET`). Keep the secret key out of Git.
 - `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (recommended): on every start, creates that admin account if it's missing, or sets its password if it exists (so it also recovers a locked-out admin). The password must pass the normal password rules; the log says what happened.
 - `SEED_DEMO_DATA=true` (optional): create the demo accounts and properties on startup (Render's free plan has no shell for `npm run seed`). Also set `DEMO_PASSWORD` to something private, or anyone who reads this README can sign in as `admin`.
 - Don't set `PORT`, `HOST`, `COOKIE_SECURE`, or `TRUST_PROXY` on Render; the app sets them correctly by itself there.

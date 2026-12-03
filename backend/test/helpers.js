@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app.js';
+import { diskStorage } from '../src/lib/storage.js';
 import { openDatabase } from '../src/db.js';
 import { createSessionToken } from '../src/lib/auth.js';
 import { nowIso } from '../src/lib/format.js';
@@ -85,7 +86,8 @@ export class Client {
 export async function setup(options = {}) {
   const mediaDir = mkdtempSync(path.join(tmpdir(), 'rentease-media-'));
   const db = await openDatabase({ url: '', sqlitePath: ':memory:' });
-  const server = createApp(db, { mediaDir, ...options }).listen(0, '127.0.0.1');
+  // Tests always keep images in a temporary folder, even if Supabase Storage is set up in .env.
+  const server = createApp(db, { media: diskStorage(mediaDir), ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
   return {

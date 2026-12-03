@@ -8,7 +8,7 @@
 import { Router } from 'express';
 import { ledgerFor, ledgersFor, person, tenanciesFor } from '../billing.js';
 import { isUniqueViolation } from '../db.js';
-import { deleteFile, fileUrl, imageType, INVALID_IMAGE, saveImage } from '../lib/files.js';
+import { fileUrl, imageType, INVALID_IMAGE } from '../lib/files.js';
 import { Form } from '../lib/forms.js';
 import { endpoint, fail, formErrors, notFound, reply } from '../lib/http.js';
 import { iso, money, nowIso, peso, today } from '../lib/format.js';
@@ -147,7 +147,7 @@ async function referenceInUse(db, reference) {
 
 // ---------------------------------------------------------------------- routes
 
-export default function paymentsRoutes(db, { mediaDir }) {
+export default function paymentsRoutes(db, { media }) {
   const router = Router();
   const id = (req) => {
     const n = Number(req.params.id);
@@ -199,7 +199,7 @@ export default function paymentsRoutes(db, { mediaDir }) {
       }
       form.check();
 
-      const proofPath = proof ? await saveImage(mediaDir, 'payment_proofs', proof) : '';
+      const proofPath = proof ? await media.save('payment_proofs', proof) : '';
       try {
         await db.insert(
           `INSERT INTO payments (tenancy_id, amount, method, reference_number, proof, paid_on, note, status,
@@ -208,7 +208,7 @@ export default function paymentsRoutes(db, { mediaDir }) {
           [tenancy.id, amount, reference, proofPath, date, note, req.user.id, nowIso()],
         );
       } catch (error) {
-        await deleteFile(mediaDir, proofPath);
+        await media.remove(proofPath);
         // The same reference submitted at the same moment by another request.
         if (isUniqueViolation(error)) throw formErrors({ reference_number: ['This reference number has already been submitted.'] });
         throw error;
@@ -241,7 +241,7 @@ export default function paymentsRoutes(db, { mediaDir }) {
       if (!payment) throw notFound();
       const { changes } = await db.run("DELETE FROM payments WHERE id = ? AND status = 'pending'", [payment.id]);
       if (!changes) throw notFound();
-      await deleteFile(mediaDir, payment.proof);
+      await media.remove(payment.proof);
       return { message: 'GCash submission cancelled.' };
     },
   });

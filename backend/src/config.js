@@ -56,6 +56,12 @@ export const config = {
   // (useful where there's no shell to run `npm run seed`, like Render's free plan).
   seedDemoData: flag(process.env.SEED_DEMO_DATA),
 
+  // Uploaded images go to a private Supabase Storage bucket when these are set (needed on Render,
+  // whose disk is wiped on every restart). Otherwise they are saved in mediaDir.
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseServiceKey: process.env.SUPABASE_SERVICE_KEY || '',
+  supabaseBucket: process.env.SUPABASE_BUCKET || 'rentease-media',
+
   mediaDir: process.env.MEDIA_DIR || path.join(BACKEND_DIR, 'media'),
   frontendDist: path.resolve(BACKEND_DIR, '..', 'frontend', 'dist'),
 };

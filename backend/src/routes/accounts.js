@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { ledgersFor, tenanciesFor } from '../billing.js';
 import { ensureCsrfCookie, signIn, signOut } from '../lib/auth.js';
-import { deleteFile, imageType, INVALID_IMAGE, saveImage } from '../lib/files.js';
+import { imageType, INVALID_IMAGE } from '../lib/files.js';
 import { Form } from '../lib/forms.js';
 import { endpoint, fail, formErrors, reply } from '../lib/http.js';
 import { findReferralCode } from '../referrals.js';
@@ -72,7 +72,7 @@ export const DEFAULT_LIMITS = {
   badCodesPerAddress: { limit: 10, windowMs: 15 * 60_000 },
 };
 
-export default function accountsRoutes(db, { mediaDir, limits = DEFAULT_LIMITS }) {
+export default function accountsRoutes(db, { media, limits = DEFAULT_LIMITS }) {
   const router = Router();
 
   endpoint(router, '/auth/session/', {
@@ -230,8 +230,8 @@ export default function accountsRoutes(db, { mediaDir, limits = DEFAULT_LIMITS }
 
       for (const [field, file] of Object.entries(imageChanges)) {
         const folder = field === 'gcash_qr' ? 'gcash_qr' : 'profile_photos';
-        values[field] = file ? await saveImage(mediaDir, folder, file) : '';
-        await deleteFile(mediaDir, user[field]);
+        values[field] = file ? await media.save(folder, file) : '';
+        await media.remove(user[field]);
       }
       const columns = Object.keys(values);
       await db.run(`UPDATE users SET ${columns.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
