@@ -233,7 +233,10 @@ describe('owner payments', () => {
   it('voids a confirmed payment', async () => {
     const p = await pay(8000);
     await client.post(`/owner/payments/${p.id}/void/`);
-    assert.equal((await reload(db, 'payments', p)).status, 'rejected');
+    const voided = await reload(db, 'payments', p);
+    assert.equal(voided.status, 'rejected');
+    // The note says who voided it, so a manager's void isn't credited to the owner.
+    assert.match(voided.owner_note, /^Voided by .+ \(property owner\)$/);
     assert.equal((await client.get(url())).json.history[0].voided, true);
     assert.equal((await ledger()).balance, 2400000);
   });

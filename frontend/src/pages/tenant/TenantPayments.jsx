@@ -143,7 +143,8 @@ function LedgerCard({ ledger }) {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Advance credit</span>
               <strong className="mt-1 block text-2xl font-bold text-slate-900">{peso(ledger.credit)}</strong>
               <small className="text-xs text-slate-500">
-                {ledger.months_covered ? `covers about ${ledger.months_covered} more month${plural(ledger.months_covered)}` : 'paid ahead of time'}
+                {ledger.months_covered ? `covers about ${ledger.months_covered} more month${plural(ledger.months_covered)}`
+                  : positive(ledger.credit) ? 'less than a month, goes toward your next bill' : 'paid ahead of time'}
               </small>
             </>
           )}

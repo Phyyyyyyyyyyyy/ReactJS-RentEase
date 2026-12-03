@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LoadError } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { peso } from '../../lib/format';
@@ -32,11 +32,20 @@ function compactPeso(n) {
   return `₱${n}`;
 }
 
-/** Rent received vs. expenses for each of the last 6 or 12 months, as paired bars. */
-export default function MonthlyChart() {
+/**
+ * Rent received vs. expenses for each of the last 6 or 12 months, as paired bars.
+ * `changes` goes up whenever the page adds or deletes an expense, which fetches the months again.
+ */
+export default function MonthlyChart({ changes = 0 }) {
   const [count, setCount] = useState(12);
   const [showTable, setShowTable] = useState(false);
-  const { data, error } = useApi(`/owner/reports/monthly/?months=${count}`);
+  const { data, error, reload } = useApi(`/owner/reports/monthly/?months=${count}`);
+  const seenChanges = useRef(changes); // the first load already has the latest numbers
+  useEffect(() => {
+    if (changes === seenChanges.current) return;
+    seenChanges.current = changes;
+    reload();
+  }, [changes, reload]);
 
   return (
     <section className="panel">

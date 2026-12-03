@@ -170,7 +170,8 @@ CREATE INDEX IF NOT EXISTS payments_tenancy ON payments (tenancy_id);
 CREATE UNIQUE INDEX IF NOT EXISTS unique_active_gcash_reference
   ON payments (reference_number) WHERE method = 'gcash' AND reference_number <> '' AND status <> 'rejected';
 
--- Online GCash checkouts (sandbox mode for now). id is the random code in the checkout link.
+-- No longer used: the sandbox online GCash checkout was removed (tenants pay the owner's
+-- own GCash instead). Kept so existing databases keep their rows and stay locked down.
 CREATE TABLE IF NOT EXISTS gcash_checkouts (
   id TEXT PRIMARY KEY,
   tenancy_id {REF} NOT NULL REFERENCES applications (id) ON DELETE CASCADE,

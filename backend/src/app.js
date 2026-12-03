@@ -11,11 +11,10 @@ import { csrfProtection, loadUser } from './lib/auth.js';
 import { apiErrorHandler, notFound } from './lib/http.js';
 import { diskStorage, supabaseStorage } from './lib/storage.js';
 import accountsRoutes, { DEFAULT_LIMITS } from './routes/accounts.js';
-import { defaultGateway } from './gcash.js';
 import adminRoutes from './routes/admin.js';
 import referralsRoutes from './routes/referrals.js';
 import financesRoutes from './routes/finances.js';
-import gcashRoutes from './routes/gcash.js';
+import receiptsRoutes from './routes/receipts.js';
 import statementsRoutes from './routes/statements.js';
 import leasesRoutes from './routes/leases.js';
 import notificationsRoutes from './routes/notifications.js';
@@ -52,7 +51,7 @@ export function defaultMedia() {
 }
 
 export function createApp(db, {
-  media = defaultMedia(), frontendDist = config.frontendDist, limits, gateway = defaultGateway(),
+  media = defaultMedia(), frontendDist = config.frontendDist, limits,
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -79,7 +78,7 @@ export function createApp(db, {
   api.use(referralsRoutes(db));
   api.use(propertiesRoutes(db));
   api.use(paymentsRoutes(db, { media }));
-  api.use(gcashRoutes(db, { gateway }));
+  api.use(receiptsRoutes(db));
   api.use(statementsRoutes(db));
   api.use(leasesRoutes(db));
   api.use(financesRoutes(db));

@@ -80,6 +80,14 @@ describe('Property Manager', () => {
     assert.equal((await client.post(`/owner/payments/${notMine}/confirm/`)).status, 404);
     assert.equal((await client.post(`/owner/payments/${mine}/confirm/`)).status, 200);
     assert.equal((await client.get(`/owner/payments/tenancy/${other.id}/`)).status, 404);
+
+    // Voiding records the manager, not "owner".
+    assert.equal((await client.post(`/owner/payments/${mine}/void/`)).status, 200);
+    const voided = await db.get('SELECT status, owner_note FROM payments WHERE id = ?', [mine]);
+    assert.equal(voided.status, 'rejected');
+    assert.match(voided.owner_note, /^Voided by .+ \(property manager\)$/);
+    const history = (await client.get(`/owner/payments/tenancy/${tenancy.id}/`)).json.history;
+    assert.equal(history.find((p) => p.id === mine).voided, true);
   });
 
   it('gets a dashboard for the managed properties', async () => {

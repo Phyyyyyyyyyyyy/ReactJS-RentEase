@@ -4,12 +4,14 @@ import { usePageTitle } from '../../components/AppLayout';
 import Icon from '../../components/Icon';
 import { ReceiptLink } from '../../components/payments';
 import { Avatar, BusyButton, LoadError, PageHeader, PageSkeleton, PingDot } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
 import { useAction } from '../../hooks/useAction';
 import { useApi } from '../../hooks/useApi';
 import { formatDate, peso, positive } from '../../lib/format';
 
 export default function OwnerPayments() {
   usePageTitle('Rent Payments', 'Rent payments');
+  const { user } = useAuth();
   const { data, error, reload } = useApi('/owner/payments/');
   const { run, busyKey } = useAction();
   const [reasons, setReasons] = useState({});
@@ -25,7 +27,7 @@ export default function OwnerPayments() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Property owner" title="Rent payments"
+      <PageHeader eyebrow={user.role === 'owner' ? 'Property owner' : 'Property manager'} title="Rent payments"
         text="Confirm tenants' GCash payments, and record rent you receive in person or upfront.">
         {data && (
           <div className="rounded-xl bg-slate-50 px-4 py-2.5 text-right">
@@ -139,7 +141,8 @@ function TenantRow({ ledger: l }) {
         {!l.active && <span className="text-[11px]"> (ended)</span>}
       </td>
       <td className="py-3 pr-3">{t.unit.property.name} · {t.unit.name}</td>
-      <td className="py-3 pr-3 text-right">{peso(t.unit.monthly_rent)}</td>
+      {/* The lease's rent (changes on renewal), not the unit's listed rent. */}
+      <td className="py-3 pr-3 text-right">{peso(t.lease?.monthly_rent ?? t.unit.monthly_rent)}</td>
       <td className="py-3 pr-3">{thisMonth}</td>
       <td className="py-3 pr-3 text-right">
         {positive(l.balance) ? (

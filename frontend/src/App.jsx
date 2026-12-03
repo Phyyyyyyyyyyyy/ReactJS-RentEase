@@ -24,9 +24,7 @@ import Statement from './pages/Statement';
 import ProfileEdit from './pages/ProfileEdit';
 import Browse from './pages/tenant/Browse';
 import EditApplication from './pages/tenant/EditApplication';
-import Checkout from './pages/tenant/Checkout';
 import GCashPay from './pages/tenant/GCashPay';
-import OnlinePay from './pages/tenant/OnlinePay';
 import MyApplications from './pages/tenant/MyApplications';
 import PropertyDetail from './pages/tenant/PropertyDetail';
 import TenantPayments from './pages/tenant/TenantPayments';
@@ -82,8 +80,6 @@ export default function App() {
         <Route path="/applications/:id/edit" element={role(['tenant'], <EditApplication />)} />
         <Route path="/payments" element={role(['tenant'], <TenantPayments />)} />
         <Route path="/payments/:id/gcash" element={role(['tenant'], <GCashPay />)} />
-        <Route path="/payments/:id/online" element={role(['tenant'], <OnlinePay />)} />
-        <Route path="/payments/checkout/:code" element={role(['tenant'], <Checkout />)} />
         <Route path="/payments/receipt/:id" element={role(['tenant', 'owner', 'manager'], <Receipt />)} />
         <Route path="/payments/statement/:id" element={role(['tenant', 'owner', 'manager'], <Statement />)} />
 

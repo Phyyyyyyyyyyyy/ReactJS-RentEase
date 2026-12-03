@@ -13,7 +13,7 @@ import { Form } from '../lib/forms.js';
 import { endpoint, fail, formErrors, notFound, reply } from '../lib/http.js';
 import { iso, money, nowIso, peso, today } from '../lib/format.js';
 import { leaseJson } from '../leases.js';
-import { acceptsGcash, displayName, userBrief } from '../users.js';
+import { acceptsGcash, displayName, ROLE_LABEL, userBrief } from '../users.js';
 import { notify, runnersOfUnit } from '../notifications.js';
 import { RUNNERS, RUNS } from './properties.js';
 
@@ -41,7 +41,11 @@ const STATUS_LABEL = { pending: 'Awaiting confirmation', confirmed: 'Confirmed',
 // GCash reference numbers are 13 digits (shown on the receipt after sending money).
 const GCASH_REFERENCE_RE = /^\d{13}$/;
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
-const VOIDED = 'Voided by owner';
+// A voided payment is kept as rejected, with a note saying who voided it,
+// e.g. "Voided by Ana Reyes (property manager)". Older rows say "Voided by owner".
+const VOIDED_PREFIX = 'Voided by ';
+const voidNote = (user, reason) =>
+  `${VOIDED_PREFIX}${displayName(user)} (${ROLE_LABEL[user.role].toLowerCase()})${reason ? `: ${reason}` : ''}`;
 
 const TENANT = ['tenant'];
 
@@ -118,7 +122,7 @@ function paymentJson(p, user) {
     status: p.status,
     status_display: STATUS_LABEL[p.status],
     owner_note: p.owner_note,
-    voided: p.status === 'rejected' && p.owner_note === VOIDED,
+    voided: p.status === 'rejected' && p.owner_note.startsWith(VOIDED_PREFIX),
     created_at: iso(p.created_at),
     recorded_by_owner: p.recorded_by_id !== null && p.recorded_by_id !== p.tenant_id,
     recorded_by_me: p.recorded_by_id === user.id,
@@ -347,7 +351,7 @@ export default function paymentsRoutes(db, { media }) {
         const reasonValue = req.body?.reason;
         const reason = typeof reasonValue === 'string' && reasonValue.length <= 255 ? reasonValue.trim() : '';
         status = 'rejected';
-        ownerNote = reason || (decision === 'void' ? VOIDED : '');
+        ownerNote = decision === 'void' ? voidNote(req.user, reason) : reason;
         const verb = decision === 'void' ? 'Voided' : 'Rejected';
         message = `${verb} ${peso(payment.amount)} payment from ${tenant}. It no longer counts toward the balance.`;
       }

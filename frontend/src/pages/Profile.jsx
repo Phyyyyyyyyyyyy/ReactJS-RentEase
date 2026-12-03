@@ -46,7 +46,7 @@ export default function Profile() {
                   {user.gcash_number ? (
                     <>{user.gcash_number} · {user.gcash_name}{user.gcash_qr && ' · QR uploaded'}</>
                   ) : (
-                    <>Not set up. <Link to="/profile/edit#gcash" className="font-semibold text-brand">Add GCash</Link> so tenants can pay you online</>
+                    <>Not set up. <Link to="/profile/edit#gcash" className="font-semibold text-brand">Add GCash</Link> so tenants can pay you through GCash</>
                   )}
                 </dd>
               </>

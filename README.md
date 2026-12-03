@@ -21,7 +21,6 @@ backend/            Node.js API (Express)
   src/routes/       every /api endpoint, one file per area (see "Who owns what" below)
   src/billing.js    monthly rent charges and balances
   src/leases.js     creating leases on approval
-  src/gcash.js      GCashGateway (sandbox online payments)
   src/notifications.js  in-app notifications and rent reminders
   src/referrals.js     referral codes (needed to sign up)
   src/bootstrap.js     admin account from ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD
@@ -42,7 +41,7 @@ frontend/           React app
 |---|---|---|---|
 | 1: Properties | Property, Unit, Expense, FinancialReport | `routes/properties.js`, `routes/finances.js` | `owner/PropertyList`, `PropertyManage`, `PropertyForm`, `UnitForm`, `Finances`, `tenant/Browse`, `PropertyDetail` |
 | 2: Applications & Leases | RentalApplication, Lease, user & role management | `routes/properties.js` (applications), `routes/leases.js`, `leases.js`, `routes/admin.js` | `owner/OwnerApplications`, `tenant/MyApplications`, `EditApplication`, `components/lease.jsx`, `admin/` |
-| 3: Payments & Notifications | Payment, GCashGateway, Notification | `routes/payments.js`, `routes/gcash.js`, `gcash.js`, `billing.js`, `routes/notifications.js`, `notifications.js` | `tenant/TenantPayments`, `GCashPay`, `OnlinePay`, `Checkout`, `Receipt`, `Notifications`, `owner/OwnerPayments`, `OwnerTenancy` |
+| 3: Payments & Notifications | Payment, Notification | `routes/payments.js`, `routes/receipts.js`, `billing.js`, `routes/notifications.js`, `notifications.js` | `tenant/TenantPayments`, `GCashPay`, `Receipt`, `Notifications`, `owner/OwnerPayments`, `OwnerTenancy` |
 
 ## Running it locally
 
@@ -127,7 +126,7 @@ npm test
 
 Set `TEST_POSTGRES_URL` to a blank, disposable PostgreSQL database before running the suite to include the PostgreSQL startup test.
 
-The suite covers registration with referral codes, sign-in (including CSRF), role access, property managers, browsing and applying, owner property/unit/application management, leases, rent billing, GCash online and manual payments, receipts, expenses and financial reports, notifications, uploads, and user management. [`test/security.test.js`](backend/test/security.test.js) tries 14 common attacks on the app (admin pages, changing IDs in URLs, negative amounts, faked payments, double-submits, password guessing, script injection, fake uploads, SQL injection, and more) and checks that each one fails.
+The suite covers registration with referral codes, sign-in (including CSRF), role access, property managers, browsing and applying, owner property/unit/application management, leases, rent billing, GCash payments (submitted by tenants, confirmed by owners), receipts, expenses and financial reports, notifications, uploads, and user management. [`test/security.test.js`](backend/test/security.test.js) tries 14 common attacks on the app (admin pages, changing IDs in URLs, negative amounts, faked payments, double-submits, password guessing, script injection, fake uploads, SQL injection, and more) and checks that each one fails.
 
 ## Features
 
@@ -147,8 +146,7 @@ The suite covers registration with referral codes, sign-in (including CSRF), rol
 - **My Applications** with status tabs; edit or withdraw while pending.
 - **Rent & Payments**: balance, overdue months, credit, history, and the lease (dates, rent, payment terms, deposit; contract price and term for rent-to-own).
 - **Statement of account**: every confirmed payment with date, description, amount, and mode, plus total paid (and remaining balance for rent-to-own). Printable, or download as CSV.
-- **Pay online with GCash**: choose an amount, pay on the checkout screen, and the payment counts immediately with a printable official receipt. This runs in **sandbox (test) mode**: no real money moves. Real GCash payments need a merchant account with a provider such as PayMongo; `src/gcash.js` is where it would plug in.
-- **Already sent GCash?** Submit the 13-digit reference number (and optionally a screenshot) for the owner to confirm. Pending submissions can be cancelled.
+- **Pay with GCash**: send the rent to the owner's GCash number or QR code shown in the app, then submit the 13-digit reference number (and optionally a screenshot). It counts once the owner confirms it, with a printable official receipt. Pending submissions can be cancelled.
 - **Notifications** (bell in the top bar): application results, payment confirmations, lease changes, and rent reminders (due within 5 days, and monthly while overdue).
 
 ### Property owners

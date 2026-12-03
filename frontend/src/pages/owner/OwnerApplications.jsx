@@ -1,12 +1,15 @@
 import { useSearchParams } from 'react-router';
 import { usePageTitle } from '../../components/AppLayout';
 import { ApplicationBadge, Avatar, BusyButton, EmptyState, LoadError, PageHeader, PageSkeleton, StatusTabs } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
 import { useAction } from '../../hooks/useAction';
 import { useApi } from '../../hooks/useApi';
 import { formatDate, peso } from '../../lib/format';
 
 export default function OwnerApplications() {
   usePageTitle('Applications');
+  const { user } = useAuth();
+  const isOwner = user.role === 'owner';
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || 'pending';
   const { data, error, reload } = useApi(`/owner/applications/?status=${status}`);
@@ -24,8 +27,8 @@ export default function OwnerApplications() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="Property owner" title="Tenant applications"
-        text="Review applications for your units. Approving one marks the unit occupied and rejects the other pending applications for it." />
+      <PageHeader eyebrow={isOwner ? 'Property owner' : 'Property manager'} title="Tenant applications"
+        text={`Review applications for ${isOwner ? 'your units' : 'the units you manage'}. Approving one marks the unit occupied and rejects the other pending applications for it.`} />
 
       {error && <LoadError error={error} />}
       {!data && !error && <PageSkeleton />}

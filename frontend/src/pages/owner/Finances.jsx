@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { usePageTitle } from '../../components/AppLayout';
 import Icon from '../../components/Icon';
@@ -36,7 +37,9 @@ export default function Finances() {
   const expenses = useApi(`/owner/expenses/?${range}`);
   const properties = useApi('/owner/properties/');
   const setRange = (s, e) => setParams({ start: s, end: e });
-  const reloadAll = () => { report.reload(); expenses.reload(); };
+  // Bumped after an expense is added or deleted, so the monthly chart fetches again too.
+  const [changes, setChanges] = useState(0);
+  const reloadAll = () => { report.reload(); expenses.reload(); setChanges((n) => n + 1); };
 
   return (
     <div className="grid gap-6">
@@ -65,7 +68,7 @@ export default function Finances() {
 
       {report.error && <LoadError error={report.error} />}
       {!report.data && !report.error && <PageSkeleton />}
-      {report.data && <Report r={report.data} />}
+      {report.data && <Report r={report.data} changes={changes} />}
 
       {properties.data && (
         <ExpenseForm properties={properties.data.properties} categories={expenses.data?.categories || []} today={today} onSaved={reloadAll} />
@@ -75,7 +78,7 @@ export default function Finances() {
   );
 }
 
-function Report({ r }) {
+function Report({ r, changes }) {
   const netTone = Number(r.net) < 0 ? 'text-red-700' : 'text-emerald-700';
   return (
     <>
@@ -84,7 +87,7 @@ function Report({ r }) {
         <Card label="Expenses" value={peso(r.total_expenses)} note="recorded expenses" tone="text-slate-900" />
         <Card label="Net income" value={peso(r.net)} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
       </section>
-      <MonthlyChart />
+      <MonthlyChart changes={changes} />
       <section className="panel">
         <div className="panel-heading"><div><span className="eyebrow">By property</span><h2>Income and expenses</h2></div></div>
         <div className="table-wrap">
