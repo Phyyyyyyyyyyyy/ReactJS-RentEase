@@ -85,6 +85,41 @@ export async function financialReport(db, ownerId, { start, end }) {
   };
 }
 
+/** "YYYY-MM" for each of the last `count` months, oldest first, ending with the month of `day`. */
+export function lastMonths(day, count) {
+  const [y, m] = day.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - (count - 1 - i), 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+/** Income and expenses for each of the owner's last `count` months (this month so far included). */
+export async function monthlyTotals(db, ownerId, count, day = today()) {
+  const months = lastMonths(day, count);
+  const start = `${months[0]}-01`;
+  const income = await db.all(
+    `SELECT SUBSTR(pay.paid_on, 1, 7) AS month, SUM(pay.amount) AS total FROM payments pay
+     JOIN applications a ON a.id = pay.tenancy_id JOIN units u ON u.id = a.unit_id JOIN properties p ON p.id = u.property_id
+     WHERE p.owner_id = ? AND pay.status = 'confirmed' AND pay.paid_on >= ? AND pay.paid_on <= ?
+     GROUP BY SUBSTR(pay.paid_on, 1, 7)`,
+    [ownerId, start, day],
+  );
+  const expenses = await db.all(
+    `SELECT SUBSTR(e.spent_on, 1, 7) AS month, SUM(e.amount) AS total FROM expenses e JOIN properties p ON p.id = e.property_id
+     WHERE p.owner_id = ? AND e.spent_on >= ? AND e.spent_on <= ? GROUP BY SUBSTR(e.spent_on, 1, 7)`,
+    [ownerId, start, day],
+  );
+  const lookup = (rows) => new Map(rows.map((r) => [r.month, Number(r.total)]));
+  const inc = lookup(income);
+  const exp = lookup(expenses);
+  return months.map((month) => {
+    const i = inc.get(month) || 0;
+    const e = exp.get(month) || 0;
+    return { month, income: i, expenses: e, net: i - e };
+  });
+}
+
 /** One CSV cell. Cells starting with = + - @ are prefixed so spreadsheet apps don't run them as formulas. */
 function csvCell(value) {
   let text = String(value ?? '');
@@ -166,6 +201,18 @@ export default function financesRoutes(db) {
         net: money(r.net),
         properties: r.properties.map((p) => ({ ...p, income: money(p.income), expenses: money(p.expenses), net: money(p.net) })),
         categories: r.categories.map((c) => ({ ...c, total: money(c.total) })),
+        today: today(),
+      };
+    },
+  });
+
+  endpoint(router, '/owner/reports/monthly/', {
+    roles: OWNER,
+    GET: async (req) => {
+      const count = [6, 12].includes(Number(req.query.months)) ? Number(req.query.months) : 12;
+      const months = await monthlyTotals(db, req.user.id, count);
+      return {
+        months: months.map((m) => ({ ...m, income: money(m.income), expenses: money(m.expenses), net: money(m.net) })),
         today: today(),
       };
     },

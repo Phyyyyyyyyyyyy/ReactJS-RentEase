@@ -48,3 +48,54 @@ img.profile-avatar-large { object-fit: cover; }
   .detail-list { grid-template-columns: 1fr; gap: 2px; }
   .detail-list dd { margin-bottom: 10px; }
 }
+
+/* Finances: monthly rent vs. expenses bar chart (pages/owner/MonthlyChart.jsx). */
+.month-chart {
+  --axis-w: 52px;
+  --series-income: #257de0;
+  --series-expenses: #f47230;
+  --chart-surface: #ffffff;
+  --chart-grid: #eef1f5;
+  --chart-baseline: #cbd5e1;
+  --chart-text: #64748b;
+  --chart-hover: #f1f5f9;
+}
+.month-chart-legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #334155; }
+.month-chart-legend span, .month-tip span { display: inline-flex; align-items: center; gap: 6px; }
+.month-chart .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.month-chart .swatch-income { background: var(--series-income); }
+.month-chart .swatch-expenses { background: var(--series-expenses); }
+.month-chart-plot { position: relative; display: flex; height: 220px; }
+.month-chart-axis { position: relative; width: var(--axis-w); flex-shrink: 0; }
+.month-chart-axis span { position: absolute; right: 8px; transform: translateY(50%); font-size: 11px; color: var(--chart-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.month-chart-area { position: relative; flex: 1; min-width: 0; }
+.month-chart-area .gridline { position: absolute; left: 0; right: 0; height: 1px; background: var(--chart-grid); }
+.month-chart-area .gridline.baseline { background: var(--chart-baseline); }
+.month-chart-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 13px; color: var(--chart-text); }
+.month-chart-columns { position: absolute; inset: 0; display: flex; }
+.month-col { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; border-radius: 8px 8px 0 0; outline: none; cursor: default; }
+.month-col.is-active { background: var(--chart-hover); }
+.month-col:focus-visible { box-shadow: inset 0 0 0 2px var(--series-income); }
+.month-col .bars { display: flex; align-items: flex-end; gap: 2px; height: 100%; width: 70%; max-width: 34px; }
+.month-col .bar { flex: 1; border-radius: 4px 4px 0 0; transition: height .25s ease; }
+.month-col .bar-income { background: var(--series-income); }
+.month-col .bar-expenses { background: var(--series-expenses); }
+.month-chart-labels { display: flex; margin-left: var(--axis-w); padding-top: 6px; }
+.month-chart-labels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--chart-text); line-height: 1.25; }
+.month-chart-labels span.is-active { color: #0f172a; font-weight: 700; }
+.month-chart-labels small { display: block; font-size: 10px; opacity: .8; }
+.month-tip { position: absolute; top: 8px; z-index: 5; display: grid; gap: 4px; min-width: 190px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: var(--chart-surface); box-shadow: 0 8px 24px rgba(15, 23, 42, .14); font-size: 12px; color: #334155; pointer-events: none; }
+/* Beside the hovered month, on the side with more room, so it never covers that month's bars. */
+.month-tip.tip-right { left: calc(100% + 6px); }
+.month-tip.tip-left { right: calc(100% + 6px); }
+.month-tip strong { color: #0f172a; font-size: 12px; }
+.month-tip em { font-style: normal; font-weight: 500; color: var(--chart-text); }
+.month-tip b { margin-left: auto; padding-left: 12px; color: #0f172a; font-variant-numeric: tabular-nums; }
+.month-tip .tip-net { border-top: 1px solid #eef1f5; padding-top: 4px; font-weight: 600; }
+.month-tip b.neg { color: #b91c1c; }
+.month-chart-skeleton { height: 250px; border-radius: 12px; background: linear-gradient(90deg, #f1f5f9, #e2e8f0, #f1f5f9); background-size: 200% 100%; animation: month-chart-shimmer 1.4s infinite; }
+@keyframes month-chart-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 640px) {
+  .month-chart { --axis-w: 44px; }
+  .month-chart-labels span { font-size: 10px; }
+}

@@ -148,3 +148,20 @@
 [data-theme="dark"] .modal-header { border-bottom-color: #1e2a44; }
 [data-theme="dark"] .empty-state h3 { color: #c6cedb; }
 [data-theme="dark"] .empty-state svg { color: #4a5874; }
+
+/* Finances monthly chart: dark steps of the same two hues, validated against the #111a2e surface. */
+[data-theme="dark"] .month-chart {
+  --series-income: #338ced;
+  --series-expenses: #e76624;
+  --chart-surface: #18233a;
+  --chart-grid: #1e2a44;
+  --chart-baseline: #3a4866;
+  --chart-text: #97a3ba;
+  --chart-hover: #18233a;
+}
+[data-theme="dark"] .month-chart-legend, [data-theme="dark"] .month-tip { color: #dbe1ea; }
+[data-theme="dark"] .month-tip { border-color: #24304a; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+[data-theme="dark"] .month-tip strong, [data-theme="dark"] .month-tip b, [data-theme="dark"] .month-chart-labels span.is-active { color: #f1f5f9; }
+[data-theme="dark"] .month-tip .tip-net { border-top-color: #24304a; }
+[data-theme="dark"] .month-tip b.neg { color: #f87171; }
+[data-theme="dark"] .month-chart-skeleton { background: linear-gradient(90deg, #18233a, #24304a, #18233a); background-size: 200% 100%; }

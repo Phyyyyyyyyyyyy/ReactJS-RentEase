@@ -8,6 +8,7 @@ import { useApi } from '../../hooks/useApi';
 import { useForm } from '../../hooks/useForm';
 import { api } from '../../lib/api';
 import { formatDate, peso, todayInManila } from '../../lib/format';
+import MonthlyChart from './MonthlyChart';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -83,6 +84,7 @@ function Report({ r }) {
         <Card label="Expenses" value={peso(r.total_expenses)} note="recorded expenses" tone="text-slate-900" />
         <Card label="Net income" value={peso(r.net)} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
       </section>
+      <MonthlyChart />
       <section className="panel">
         <div className="panel-heading"><div><span className="eyebrow">By property</span><h2>Income and expenses</h2></div></div>
         <div className="table-wrap">

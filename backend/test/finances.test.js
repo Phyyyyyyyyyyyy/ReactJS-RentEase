@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { addDays, nowIso, today } from '../src/lib/format.js';
 import { makeApplication, makeProperty, makeUnit, makeUser, setup } from './helpers.js';
+import { lastMonths } from '../src/routes/finances.js';
 
 let env;
 let db;
@@ -96,5 +97,38 @@ describe('financial report', () => {
     const csv = await response.text();
     assert.match(csv, /Apartments,8000\.00,1,1500\.00,6500\.00/);
     assert.match(csv, /"'=HYPERLINK\(""http/);
+  });
+});
+
+describe('monthly chart', () => {
+  it('lists the last months oldest first, across a year boundary', () => {
+    assert.deepEqual(lastMonths('2026-02-15', 4), ['2025-11', '2025-12', '2026-01', '2026-02']);
+    assert.deepEqual(lastMonths('2026-03-31', 2), ['2026-02', '2026-03']);
+  });
+
+  it('totals confirmed rent and expenses per month, with empty months as zero', async () => {
+    const thisMonth = today().slice(0, 7);
+    const lastMonth = lastMonths(today(), 2)[0];
+    await payment(8000, 'confirmed');
+    await payment(8000, 'confirmed', `${lastMonth}-05`);
+    await payment(8000, 'pending'); // not received yet
+    await addExpense({ amount: '1500' });
+    await addExpense({ amount: '200', spent_on: `${lastMonth}-10` });
+    const { status, json } = await client.get('/owner/reports/monthly/', { months: 6 });
+    assert.equal(status, 200);
+    assert.equal(json.months.length, 6);
+    assert.deepEqual(json.months.at(-1), { month: thisMonth, income: '8000.00', expenses: '1500.00', net: '6500.00' });
+    assert.deepEqual(json.months.at(-2), { month: lastMonth, income: '8000.00', expenses: '200.00', net: '7800.00' });
+    assert.deepEqual(json.months[0], { month: lastMonths(today(), 6)[0], income: '0.00', expenses: '0.00', net: '0.00' });
+    assert.equal((await client.get('/owner/reports/monthly/', { months: 999 })).json.months.length, 12);
+  });
+
+  it("shows only the owner's own money and is for owners only", async () => {
+    await payment(8000, 'confirmed');
+    await client.login(await makeUser(db, 'owner2', 'owner'));
+    const { json } = await client.get('/owner/reports/monthly/');
+    assert.ok(json.months.every((m) => m.income === '0.00' && m.expenses === '0.00'));
+    await client.login(await makeUser(db, 'tenant2', 'tenant'));
+    assert.equal((await client.get('/owner/reports/monthly/')).status, 403);
   });
 });
