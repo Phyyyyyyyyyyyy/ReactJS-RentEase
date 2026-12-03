@@ -22,7 +22,9 @@ export default function CountUp({ value, format = (n) => String(Math.round(n)), 
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) ** 3; // ease-out
-      const next = begin + (target - begin) * eased;
+      // On the last frame use the target itself: begin + (target - begin) can be off by a
+      // rounding error (4500.700000000001), which would then show as a rounded ₱4,501.
+      const next = t >= 1 ? target : begin + (target - begin) * eased;
       from.current = next;
       setShown(next);
       if (t < 1) frame = requestAnimationFrame(step);

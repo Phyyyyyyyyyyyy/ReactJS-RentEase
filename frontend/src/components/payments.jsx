@@ -3,7 +3,7 @@ import { formatDate, peso, positive } from '../lib/format';
 
 export function PaymentStatus({ payment }) {
   if (payment.status === 'pending') {
-    return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Awaiting confirmation</span>;
+    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Awaiting confirmation</span>;
   }
   if (payment.status === 'confirmed') {
     return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Confirmed</span>;
@@ -23,9 +23,9 @@ function MonthState({ line }) {
     return <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">Overdue · {peso(line.remaining)} left</span>;
   }
   if (line.state === 'partial') {
-    return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Partly paid · {peso(line.remaining)} left</span>;
+    return <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-bold text-accent-700">Partly paid · {peso(line.remaining)} left</span>;
   }
-  return <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(line.due_date, 'M j')}</span>;
+  return <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-dark">Due {formatDate(line.due_date, 'M j')}</span>;
 }
 
 /** Month-by-month rent. With onMarkPaid (owner), each unpaid month gets a "Mark paid" button. */
@@ -81,7 +81,7 @@ export function MonthsTable({ ledger, onMarkPaid }) {
 /** Colored background for a "Balance due" box. */
 export function balanceTone(ledger) {
   if (positive(ledger.overdue)) return 'bg-red-50';
-  if (positive(ledger.balance)) return 'bg-amber-50';
+  if (positive(ledger.balance)) return 'bg-accent-50';
   return 'bg-emerald-50';
 }
 

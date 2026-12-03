@@ -1,0 +1,18 @@
+# Build output
+/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Local settings and secrets (see .env.example). Never commit .env.
+.env
+
+# The local PostgreSQL that starts when DATABASE_URL is not set, and uploaded images
+/data/
+/media/
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

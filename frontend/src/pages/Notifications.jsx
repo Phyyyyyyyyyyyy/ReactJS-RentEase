@@ -44,7 +44,7 @@ export default function Notifications() {
         <section className="grid gap-2">
           {data.notifications.map((n) => (
             <button key={n.id} type="button" onClick={() => open(n)}
-              className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition hover:border-blue-300 ${n.is_read ? 'border-line bg-white' : 'border-blue-200 bg-blue-50/60'}`}>
+              className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition hover:border-brand-300 ${n.is_read ? 'border-line bg-white' : 'border-brand-200 bg-brand-50/70'}`}>
               <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${n.is_read ? 'bg-slate-100 text-slate-500' : 'bg-white text-brand'}`}>
                 <Icon name={TYPE_ICON[n.type] || 'bell'} size={18} />
               </span>

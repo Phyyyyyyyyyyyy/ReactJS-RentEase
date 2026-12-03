@@ -27,9 +27,12 @@ export default function Receipt() {
       </div>
       <article className="rounded-2xl border border-line bg-white p-8 shadow-sm print:border-0 print:shadow-none">
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 pb-5">
-          <div>
-            <img src={asset('brand/rentease-logo.svg')} alt="RentEase" width="130" height="32" />
-            <p className="m-0 mt-2 text-xs text-slate-500">Official rent receipt</p>
+          <div className="flex items-center gap-3">
+            <img src={asset('brand/rentease-app-icon-3d-192.png')} alt="" width="52" height="52" className="-m-1 shrink-0" />
+            <div>
+              <strong className="block text-xl font-extrabold tracking-tight text-brand">Rent<span className="text-accent-dark">Ease</span></strong>
+              <p className="m-0 mt-0.5 text-xs text-slate-500">Official rent receipt</p>
+            </div>
           </div>
           <div className="text-right">
             <strong className="block text-sm text-slate-900">{r.number}</strong>

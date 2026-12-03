@@ -1,0 +1,13 @@
+# Keep secrets, local data, and build output out of the Docker image.
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+.claude
+node_modules
+**/node_modules
+frontend/dist
+backend-java/target
+backend-java/data
+backend-java/media

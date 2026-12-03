@@ -54,7 +54,7 @@ export default function MonthlyChart({ changes = 0 }) {
         <div className="flex gap-2" role="group" aria-label="How many months">
           {[6, 12].map((n) => (
             <button key={n} type="button" onClick={() => setCount(n)} aria-pressed={count === n}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold ${count === n ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}>
+              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold ${count === n ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300'}`}>
               {n} months
             </button>
           ))}

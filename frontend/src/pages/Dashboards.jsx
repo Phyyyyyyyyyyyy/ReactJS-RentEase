@@ -83,7 +83,7 @@ export function OwnerDashboard({ manager = false }) {
           <StatCard icon="home" label="Units" value={d.unit_count} note="across all properties" />
           <StatCard icon="key" label="Vacant units" value={d.vacant_units} note="open for applications" />
           <StatCard icon="clock" label="To review" value={d.app_pending} note="pending applications"
-            ping={d.app_pending > 0 && 'Applications awaiting your review'} />
+            ping={d.app_pending > 0 && 'Applications awaiting your review'} attention={d.app_pending > 0} />
         </section>
         <section className="dashboard-grid">
           <QuickActions title="Your workspace">
@@ -121,7 +121,7 @@ export function OwnerDashboard({ manager = false }) {
 }
 
 function RentBanner({ rent: r }) {
-  const tone = positive(r.overdue) ? 'border-red-200 bg-red-50' : positive(r.balance) ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50';
+  const tone = positive(r.overdue) ? 'border-red-200 bg-red-50' : positive(r.balance) ? 'border-accent-200 bg-accent-50' : 'border-emerald-200 bg-emerald-50';
   let headline;
   if (positive(r.balance)) {
     headline = (
@@ -140,13 +140,13 @@ function RentBanner({ rent: r }) {
   }
   return (
     <section className={`flex flex-wrap items-center gap-4 rounded-2xl border ${tone} p-5`}>
-      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand"><Icon name="wallet" size={22} /></div>
+      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm"><Icon name="wallet" size={22} /></div>
       <div className="min-w-0 flex-1">
         <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">Rent · {r.property_name} {r.unit_name}</span>
         {headline}
-        {r.pending_count > 0 && <p className="m-0 text-xs font-semibold text-amber-700">{peso(r.pending_total)} GCash payment awaiting owner confirmation</p>}
+        {r.pending_count > 0 && <p className="m-0 text-xs font-semibold text-accent-700">{peso(r.pending_total)} GCash payment awaiting owner confirmation</p>}
       </div>
-      <Link to="/payments" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">
+      <Link to="/payments" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">
         {positive(r.balance) ? 'Pay rent' : 'View payments'}
       </Link>
     </section>

@@ -1,5 +1,5 @@
 /**
- * Small fetch wrapper for the RentEase API at /api (backend/, Node.js + Express).
+ * Small fetch wrapper for the RentEase API at /api (backend-java/, Spring Boot).
  *
  * Sign-in uses a session cookie. The server also sets a `csrftoken` cookie
  * (GET /api/auth/session/), which is sent back in the X-CSRFToken header on

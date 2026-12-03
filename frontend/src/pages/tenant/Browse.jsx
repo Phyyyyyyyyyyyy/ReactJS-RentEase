@@ -29,9 +29,9 @@ export default function Browse() {
 
   return (
     <div className="grid gap-6">
-      <section className="grid gap-5 rounded-2xl bg-gradient-to-br from-navy to-brand-dark p-6 text-white shadow-lg shadow-blue-900/10 sm:p-7">
+      <section className="relative grid gap-5 overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_92%_12%,rgba(242,165,65,.28),transparent_28%),linear-gradient(120deg,#0f4c5c,#145d6c_58%,#1b6f7e)] p-6 text-white shadow-lg shadow-brand/15 sm:p-7">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-white/70">Find your next home</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#f6c27a]">Find your next home</span>
           <h1 className="m-0 mt-1 text-2xl font-bold tracking-tight">Browse available properties</h1>
           <p className="m-0 mt-1 text-sm text-white/75">Properties with a vacant unit come first. Fully occupied ones are listed too, so you can check back later.</p>
         </div>
@@ -44,7 +44,7 @@ export default function Browse() {
           <input {...bind('max_rent')} type="number" min="0" placeholder="Max rent (₱)" aria-label="Maximum rent" />
           <div className="flex gap-2">
             <button type="submit" disabled={loading}
-              className="flex-1 cursor-pointer rounded-xl border-0 bg-white px-5 py-2.5 text-sm font-bold text-brand-dark transition hover:bg-blue-50">
+              className="flex-1 cursor-pointer rounded-xl border-0 bg-white px-5 py-2.5 text-sm font-bold text-brand transition hover:bg-brand-50">
               {loading && data ? 'Searching…' : 'Search'}
             </button>
             {filtered && (
@@ -108,7 +108,7 @@ function PropertyCard({ property: p, gradient }) {
         <span className="absolute left-4 top-4 rounded-full border border-white/25 bg-black/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">{p.type_display}</span>
         <span className="text-4xl font-black opacity-60">{p.name.slice(0, 1)}</span>
         {full
-          ? <span className="rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">Fully occupied</span>
+          ? <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">Fully occupied</span>
           : <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700">{p.vacant_count} of {p.unit_count} vacant</span>}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
@@ -129,7 +129,7 @@ function PropertyCard({ property: p, gradient }) {
           </div>
           {full
             ? <Link to={`/browse/${p.id}`} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 no-underline transition hover:bg-slate-50">View property</Link>
-            : <Link to={`/browse/${p.id}`} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white no-underline shadow-md shadow-blue-600/20 transition hover:bg-brand-dark">View units</Link>}
+            : <Link to={`/browse/${p.id}`} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white no-underline shadow-md shadow-brand/20 transition hover:bg-brand-dark">View units</Link>}
         </div>
       </div>
     </article>

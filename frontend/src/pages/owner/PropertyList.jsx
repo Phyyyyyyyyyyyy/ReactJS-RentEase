@@ -16,7 +16,7 @@ export default function PropertyList() {
       <PageHeader eyebrow={isOwner ? 'Property owner' : 'Property manager'} title={isOwner ? 'My properties' : 'Managed properties'}
         text={isOwner ? "Add your rentals and their units. Properties with a vacant unit appear in tenants' search."
           : 'The properties their owners assigned to you. You review their applications and rent payments.'}>
-        {isOwner && <Link to="/owner/properties/new" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">
+        {isOwner && <Link to="/owner/properties/new" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">
           <Icon name="building" size={16} />Add property
         </Link>}
       </PageHeader>
@@ -30,7 +30,7 @@ export default function PropertyList() {
               <div className={`relative flex h-28 items-end justify-between p-4 text-white ${CARD_GRADIENTS[i % 3]}`}>
                 <span className="absolute left-4 top-4 rounded-full border border-white/25 bg-black/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">{p.type_display}</span>
                 {p.pending_count > 0 && (
-                  <Link to="/owner/applications" className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-sky-700 no-underline">
+                  <Link to="/owner/applications" className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-accent-700 no-underline shadow-sm">
                     <PingDot label="Applications awaiting your review" />{p.pending_count} to review
                   </Link>
                 )}
@@ -54,13 +54,13 @@ export default function PropertyList() {
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-slate-50 py-2"><strong className="block text-base text-slate-900">{p.unit_count}</strong><span className="text-[11px] text-slate-500">Units</span></div>
                   <div className="rounded-lg bg-emerald-50 py-2"><strong className="block text-base text-emerald-700">{p.vacant_count}</strong><span className="text-[11px] text-emerald-700/80">Vacant</span></div>
-                  <div className="rounded-lg bg-amber-50 py-2"><strong className="block text-base text-amber-700">{p.pending_count}</strong><span className="text-[11px] text-amber-700/80">Pending</span></div>
+                  <div className="rounded-lg bg-accent-50 py-2"><strong className="block text-base text-accent-700">{p.pending_count}</strong><span className="text-[11px] text-accent-700">Pending</span></div>
                 </div>
                 {p.unit_count === 0 && (
-                  <p className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">No units yet, so tenants can't find this property. Add a unit to list it.</p>
+                  <p className="m-0 rounded-lg bg-accent-50 px-3 py-2 text-xs text-accent-700">No units yet, so tenants can't find this property. Add a unit to list it.</p>
                 )}
                 <div className="mt-auto flex gap-2 border-t border-slate-100 pt-4">
-                  <Link to={`/owner/properties/${p.id}`} className="flex-1 rounded-xl bg-brand px-4 py-2 text-center text-xs font-bold text-white no-underline shadow-md shadow-blue-600/20 hover:bg-brand-dark">{isOwner ? 'Manage units' : 'View units'}</Link>
+                  <Link to={`/owner/properties/${p.id}`} className="flex-1 rounded-xl bg-brand px-4 py-2 text-center text-xs font-bold text-white no-underline shadow-md shadow-brand/20 hover:bg-brand-dark">{isOwner ? 'Manage units' : 'View units'}</Link>
                   {isOwner && <Link to={`/owner/properties/${p.id}/edit`} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 no-underline hover:bg-slate-50">Edit</Link>}
                 </div>
               </div>

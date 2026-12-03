@@ -13,7 +13,7 @@ export function PropertyHeader({ property, aside }) {
     <section className="rounded-2xl border border-line bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-brand-dark">{property.type_display}</span>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-dark">{property.type_display}</span>
           <h1 className="m-0 mt-3 text-2xl font-bold tracking-tight text-slate-900">{property.name}</h1>
           <p className="m-0 mt-1 text-sm text-slate-500">{property.address}, {property.city}</p>
         </div>
@@ -82,7 +82,7 @@ function PropertyDetailView({ data }) {
               const checked = String(form.values.unit) === String(unit.id);
               const state = !unit.is_vacant
                 ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-60'
-                : checked ? 'border-brand bg-blue-50/60 ring-2 ring-brand/20' : 'border-slate-200 hover:border-blue-300 hover:bg-blue-50/30';
+                : checked ? 'border-brand bg-brand-50/70 ring-2 ring-brand/20' : 'border-slate-200 hover:border-brand-300 hover:bg-brand-50/40';
               return (
                 <label key={unit.id} className={`!flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition ${state}`}>
                   <input type="radio" name="unit" value={unit.id} className="!w-auto accent-brand"
@@ -95,7 +95,7 @@ function PropertyDetailView({ data }) {
                   </div>
                   <div className="text-right">
                     <strong className="block text-sm text-slate-900">{peso(unit.monthly_rent)}<span className="text-[11px] font-normal text-slate-400">{unit.listing_type === 'rent_to_own' ? '/mo payment' : '/mo'}</span></strong>
-                    {applied ? <span className="text-[11px] font-bold text-amber-600">You applied</span>
+                    {applied ? <span className="text-[11px] font-bold text-accent-700">You applied</span>
                       : unit.is_vacant ? <span className="text-[11px] font-bold text-emerald-600">Vacant</span>
                         : <span className="text-[11px] font-bold text-slate-400">Occupied</span>}
                   </div>
@@ -128,7 +128,7 @@ function PropertyDetailView({ data }) {
               <textarea {...form.bind('message')} rows={4} placeholder="Introduce yourself and mention when you can move in." />
             </Field>
             <BusyButton busy={form.busy} busyText="Submitting…" disabled={!data.can_apply}
-              className="cursor-pointer rounded-xl border-0 bg-brand px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
+              className="cursor-pointer rounded-xl border-0 bg-brand px-4 py-3 text-sm font-bold text-white shadow-md shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
               Submit application
             </BusyButton>
             <p className="m-0 text-center text-[11px] text-slate-400">

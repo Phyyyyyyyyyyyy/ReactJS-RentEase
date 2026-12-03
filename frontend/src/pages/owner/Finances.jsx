@@ -60,7 +60,7 @@ export default function Finances() {
         <div className="flex flex-wrap gap-2">
           {presets(today).map(([label, s, e]) => (
             <button key={label} type="button" onClick={() => setRange(s, e)}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold ${s === start && e === end ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}>
+              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold ${s === start && e === end ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300'}`}>
               {label}
             </button>
           ))}

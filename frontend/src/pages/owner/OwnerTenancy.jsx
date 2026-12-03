@@ -17,19 +17,24 @@ export default function OwnerTenancy() {
   usePageTitle('Rent Payments', 'Tenant rent');
   const { id } = useParams();
   const { data, error, reload } = useApi(`/owner/payments/tenancy/${id}/`);
+  // Lives here, above the keyed view: confirming or voiding a payment changes the balance,
+  // which remounts TenancyView, and the "just done" glow has to survive that remount.
+  const { run, busyKey, justDone } = useAction();
   if (error) return <LoadError error={error} />;
   if (!data) return <PageSkeleton />;
   // When the balance changes (a payment was recorded or reviewed) the view remounts,
   // so the record form starts over at the new suggested amount.
   const { ledger } = data;
-  return <TenancyView key={`${ledger.balance}-${ledger.total_paid}`} data={data} reload={reload} />;
+  return (
+    <TenancyView key={`${ledger.balance}-${ledger.total_paid}`} data={data} reload={reload}
+      run={run} busyKey={busyKey} justDone={justDone} />
+  );
 }
 
-function TenancyView({ data, reload }) {
+function TenancyView({ data, reload, run, busyKey, justDone }) {
   const { ledger, history } = data;
   const t = ledger.tenancy;
   const { notify } = useFlash();
-  const { run, busyKey, justDone } = useAction();
   const amountRef = useRef(null);
   const recordRef = useRef(null);
   const form = useForm({ amount: ledger.suggested_amount, kind: 'monthly', method: 'cash', paid_on: data.today, reference_number: '', note: '' });
