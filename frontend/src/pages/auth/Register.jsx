@@ -4,8 +4,10 @@ import { BusyButton, Field, FormErrors, Messages } from '../../components/ui';
 import { useFlash } from '../../context/FlashContext';
 import { useForm } from '../../hooks/useForm';
 import { api } from '../../lib/api';
+import { REGISTER_TAGLINES, useRandomPick } from '../../lib/authTaglines';
 
 export default function Register() {
+  const tagline = useRandomPick(REGISTER_TAGLINES);
   const { flash } = useFlash();
   const navigate = useNavigate();
   // A sign-up link like /register?code=ABCD-1234 fills in the referral code.
@@ -28,8 +30,8 @@ export default function Register() {
   return (
     <AuthLayout title="Create account" visualClass="register-visual" visual={(
       <div className="auth-copy">
-        <h1>You'll need a referral code to join.</h1>
-        <p>Get one from a RentEase administrator. The code decides whether your account is for a tenant, a property owner, or a property manager.</p>
+        <h1>{tagline.title}</h1>
+        <p>{tagline.body}</p>
       </div>
     )}>
       <form className="auth-card wide-auth-card" onSubmit={onSubmit} noValidate>

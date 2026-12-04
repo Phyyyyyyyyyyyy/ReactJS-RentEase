@@ -6,8 +6,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useFlash } from '../../context/FlashContext';
 import { useForm } from '../../hooks/useForm';
 import { api } from '../../lib/api';
+import { LOGIN_TAGLINES, useRandomPick } from '../../lib/authTaglines';
 
 export default function Login() {
+  const tagline = useRandomPick(LOGIN_TAGLINES);
   const { setUser } = useAuth();
   const { flash } = useFlash();
   const form = useForm({ username: '', password: '' });
@@ -24,8 +26,8 @@ export default function Login() {
   return (
     <AuthLayout title="Sign in" visual={(
       <div className="auth-copy">
-        <h1>Find a unit, pay rent with GCash, keep every receipt.</h1>
-        <p>Tenants apply and pay from their phone. Owners confirm each payment, and both see the same balance.</p>
+        <h1>{tagline.title}</h1>
+        <p>{tagline.body}</p>
       </div>
     )}>
       <form className="auth-card" onSubmit={onSubmit} noValidate>
