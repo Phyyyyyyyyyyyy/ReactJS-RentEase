@@ -32,12 +32,13 @@ export default function OwnerTenancy() {
 }
 
 function TenancyView({ data, reload, run, busyKey, justDone }) {
-  const { ledger, history } = data;
+  const { ledger, history, utilities = [] } = data;
   const t = ledger.tenancy;
   const { notify } = useFlash();
   const amountRef = useRef(null);
   const recordRef = useRef(null);
   const form = useForm({ amount: ledger.suggested_amount, kind: 'monthly', method: 'cash', paid_on: data.today, reference_number: '', note: '' });
+  const utilityForm = useForm({ category: 'electricity', amount: '', due_date: data.today, description: '' });
   const { bind, errors } = form;
 
   const fillAmount = (amount) => {
@@ -51,6 +52,17 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
     form.submit(async (values) => {
       const result = await api(`/owner/payments/tenancy/${t.id}/`, { method: 'POST', body: values });
       notify('success', result.message);
+      reload();
+    });
+  };
+
+  const addUtility = (e) => {
+    e.preventDefault();
+    utilityForm.submit(async (values) => {
+      const result = await api(`/owner/payments/tenancy/${t.id}/utilities/`, { method: 'POST', body: values });
+      notify('success', result.message);
+      utilityForm.setValue('amount', '');
+      utilityForm.setValue('description', '');
       reload();
     });
   };
@@ -84,6 +96,32 @@ function TenancyView({ data, reload, run, busyKey, justDone }) {
       </div>
 
       {t.lease && <LeaseManager lease={t.lease} unitName={t.unit.name} onChange={reload} />}
+
+      <section className="grid gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div><h2 className="m-0 text-base font-bold text-slate-900">Utility bills</h2>
+          <p className="m-0 mt-1 text-xs text-slate-500">Add a bill for the tenant. It will appear on their Rent & Payments page with a wallet payment button.</p></div>
+        <form className="form-stack" onSubmit={addUtility} noValidate>
+          <FormErrors errors={utilityForm.errors} />
+          <div className="form-grid two">
+            <Field label="Bill type" error={utilityForm.errors.category}><select {...utilityForm.bind('category')}>
+              <option value="electricity">Electricity</option><option value="water">Water</option><option value="internet">Internet</option><option value="other">Other</option>
+            </select></Field>
+            <Field label="Amount (₱)" error={utilityForm.errors.amount}><input {...utilityForm.bind('amount')} type="number" min="1" step="0.01" /></Field>
+          </div>
+          <div className="form-grid two">
+            <Field label="Due date" error={utilityForm.errors.due_date}><input {...utilityForm.bind('due_date')} type="date" /></Field>
+            <Field label="Description" optional error={utilityForm.errors.description}><input {...utilityForm.bind('description')} maxLength={200} placeholder="e.g. November electricity" /></Field>
+          </div>
+          <div className="form-actions"><BusyButton className="primary-button" busy={utilityForm.busy} busyText="Adding bill…">Add bill and notify tenant</BusyButton></div>
+        </form>
+        {utilities.length > 0 && <ul className="m-0 list-none divide-y divide-line p-0">
+          {utilities.map((bill) => <li key={bill.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <span><strong className="text-sm text-slate-900">{bill.category} · {peso(bill.amount)}</strong>
+              <small className="ml-2 text-xs text-slate-500">Due {formatDate(bill.due_date, 'M j, Y')}{bill.description && ` · ${bill.description}`}</small></span>
+            <span className={`rounded-full px-2 py-1 text-xs font-bold ${bill.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-accent-50 text-accent-700'}`}>{bill.status === 'paid' ? 'Paid' : 'Unpaid'}</span>
+          </li>)}
+        </ul>}
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={`rounded-xl ${balanceTone(ledger)} p-4`}>

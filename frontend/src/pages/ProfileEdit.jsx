@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useRef } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { usePageTitle } from '../components/AppLayout';
 import { BusyButton, Field, FormErrors } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -52,18 +52,8 @@ export default function ProfileEdit() {
   const { user, setUser } = useAuth();
   const { flash } = useFlash();
   const navigate = useNavigate();
-  const location = useLocation();
-  const isOwner = user.role === 'owner';
-  const form = useForm({
-    first_name: user.first_name, last_name: user.last_name, email: user.email, phone: user.phone,
-    ...(isOwner ? { gcash_number: user.gcash_number, gcash_name: user.gcash_name } : {}),
-  });
+  const form = useForm({ first_name: user.first_name, last_name: user.last_name, email: user.email, phone: user.phone });
   const { bind, errors } = form;
-
-  // Links to /profile/edit#gcash scroll to the GCash section.
-  useEffect(() => {
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-  }, [location.hash]);
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -93,24 +83,6 @@ export default function ProfileEdit() {
             <Field label="Email" error={errors.email}><input {...bind('email')} type="email" /></Field>
             <Field label="Contact number" optional error={errors.phone}><input {...bind('phone')} type="tel" /></Field>
             <FileField label="Profile photo" name="profile_photo" current={user.photo} form={form} />
-            {isOwner && (
-              <fieldset id="gcash" className="m-0 grid gap-4 rounded-xl border border-line p-4">
-                <legend className="px-1 text-sm font-bold text-slate-800">GCash for rent payments</legend>
-                <p className="m-0 -mt-2 text-xs text-slate-500">
-                  Tenants send rent to this number in the GCash app and submit the reference number. You confirm each payment before it counts.
-                </p>
-                <div className="form-grid two">
-                  <Field label="GCash number" optional error={errors.gcash_number}>
-                    <input {...bind('gcash_number')} inputMode="numeric" maxLength={15} placeholder="09171234567" />
-                  </Field>
-                  <Field label="GCash account name" optional error={errors.gcash_name}>
-                    <input {...bind('gcash_name')} maxLength={100} />
-                  </Field>
-                </div>
-                <FileField label="GCash QR code" name="gcash_qr" current={user.gcash_qr} form={form}
-                  help="Your QR code from GCash (Receive, then QR). Tenants can scan it to pay you." />
-              </fieldset>
-            )}
             <div className="form-actions">
               <Link className="secondary-button" to="/profile">Cancel</Link>
               <BusyButton className="primary-button" busy={form.busy} busyText="Saving…">Save changes</BusyButton>

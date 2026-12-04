@@ -32,9 +32,6 @@ public class Schema {
           role TEXT NOT NULL DEFAULT 'tenant',
           phone TEXT NOT NULL DEFAULT '',
           profile_photo TEXT NOT NULL DEFAULT '',
-          gcash_name TEXT NOT NULL DEFAULT '',
-          gcash_number TEXT NOT NULL DEFAULT '',
-          gcash_qr TEXT NOT NULL DEFAULT '',
           is_active INTEGER NOT NULL DEFAULT 1,
           date_joined TEXT NOT NULL,
           last_login TEXT,
@@ -179,21 +176,43 @@ public class Schema {
         CREATE UNIQUE INDEX IF NOT EXISTS unique_active_gcash_reference
           ON payments (reference_number) WHERE method = 'gcash' AND reference_number <> '' AND status <> 'rejected';
 
-        CREATE TABLE IF NOT EXISTS gcash_checkouts (
-          id TEXT PRIMARY KEY,
-          tenancy_id BIGINT NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
-          tenant_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-          amount BIGINT NOT NULL CHECK (amount > 0),
-          status TEXT NOT NULL DEFAULT 'pending',
-          payment_id BIGINT REFERENCES payments (id) ON DELETE SET NULL,
-          created_at TEXT NOT NULL,
-          expires_at TEXT NOT NULL
+        CREATE TABLE IF NOT EXISTS wallets (
+          user_id BIGINT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+          balance BIGINT NOT NULL DEFAULT 0 CHECK (balance >= 0),
+          updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS wallet_transactions (
+          id BIGSERIAL PRIMARY KEY,
+          user_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+          type TEXT NOT NULL,
+          amount BIGINT NOT NULL CHECK (amount > 0),
+          balance_after BIGINT NOT NULL CHECK (balance_after >= 0),
+          payment_id BIGINT REFERENCES payments (id) ON DELETE SET NULL,
+          utility_bill_id BIGINT,
+          reference TEXT NOT NULL DEFAULT '',
+          note TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS wallet_transactions_user ON wallet_transactions (user_id, created_at DESC, id DESC);
+        CREATE TABLE IF NOT EXISTS utility_bills (
+          id BIGSERIAL PRIMARY KEY,
+          tenancy_id BIGINT NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
+          category TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          amount BIGINT NOT NULL CHECK (amount > 0),
+          due_date TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'unpaid',
+          payment_id BIGINT REFERENCES payments (id) ON DELETE SET NULL,
+          created_by_id BIGINT REFERENCES users (id) ON DELETE SET NULL,
+          created_at TEXT NOT NULL,
+          paid_at TEXT
+        );
+        CREATE INDEX IF NOT EXISTS utility_bills_tenancy ON utility_bills (tenancy_id, status, due_date);
         """;
 
     static final List<String> APP_TABLES = List.of("users", "sessions", "referral_codes", "properties", "units",
-        "applications", "leases", "expenses", "notifications", "rent_charges", "payments", "gcash_checkouts",
-        "property_photos");
+        "applications", "leases", "expenses", "notifications", "rent_charges", "payments",
+        "property_photos", "wallets", "wallet_transactions", "utility_bills");
 
     /** Keep RentEase tables reachable only through the backend's own connection (Supabase's anon/authenticated roles get nothing). */
     public static final String SUPABASE_LOCKDOWN = """
@@ -215,9 +234,12 @@ public class Schema {
               EXECUTE format('ALTER TABLE %%s ENABLE ROW LEVEL SECURITY', relation);
             END IF;
             EXECUTE format('REVOKE ALL ON TABLE %%s FROM %%s', relation, grantees);
-            sequence_name := pg_get_serial_sequence(relation, 'id');
-            IF sequence_name IS NOT NULL THEN
-              EXECUTE format('REVOKE ALL ON SEQUENCE %%s FROM %%s', sequence_name, grantees);
+            IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = app_table.tablename AND column_name = 'id') THEN
+              sequence_name := pg_get_serial_sequence(relation, 'id');
+              IF sequence_name IS NOT NULL THEN
+                EXECUTE format('REVOKE ALL ON SEQUENCE %%s FROM %%s', sequence_name, grantees);
+              END IF;
             END IF;
           END LOOP;
         END

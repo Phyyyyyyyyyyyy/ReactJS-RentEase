@@ -25,8 +25,7 @@ import com.rentease.util.Fmt;
 /**
  * Official receipts: any confirmed payment has one -> GET /payments/{payment}/receipt/
  *
- * Tenants pay the owner's own GCash (or in person); see PaymentsController. There is no online
- * checkout.
+ * Confirmed wallet and offline payments have a printable in-app receipt.
  */
 @RestController
 public class ReceiptsController {
@@ -67,6 +66,8 @@ public class ReceiptsController {
         receipt.put("amount", Fmt.money(p.lng("amount")));
         receipt.put("method", p.get("method"));
         receipt.put("method_display", Payments.METHOD_LABEL.get(p.str("method")));
+        String kind = Payments.kind(p);
+        receipt.put("kind_display", Payments.KIND_LABEL.get(kind));
         receipt.put("reference_number", p.get("reference_number"));
         receipt.put("paid_on", p.get("paid_on"));
         receipt.put("confirmed_at", Fmt.iso(reviewed != null && !reviewed.isEmpty() ? reviewed : p.str("created_at")));

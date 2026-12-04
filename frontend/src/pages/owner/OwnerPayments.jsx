@@ -4,14 +4,12 @@ import { usePageTitle } from '../../components/AppLayout';
 import Icon from '../../components/Icon';
 import { ReceiptLink } from '../../components/payments';
 import { Avatar, BusyButton, LoadError, PageHeader, PageSkeleton } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
 import { useAction } from '../../hooks/useAction';
 import { useApi } from '../../hooks/useApi';
 import { formatDate, peso, positive } from '../../lib/format';
 
 export default function OwnerPayments() {
   usePageTitle('Rent Payments', 'Rent payments');
-  const { user } = useAuth();
   const { data, error, reload } = useApi('/owner/payments/');
   const { run, busyKey, justDone } = useAction();
   const [reasons, setReasons] = useState({});
@@ -28,7 +26,7 @@ export default function OwnerPayments() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Rent payments"
-        text="Confirm tenants' GCash payments, and record rent you receive in person or upfront.">
+        text="Track tenant balances and payment receipts. Wallet payments are credited instantly; you can still record offline payments here.">
         {data && (
           <div className="rounded-xl bg-slate-50 px-4 py-2.5 text-right">
             <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">Outstanding</span>
@@ -41,18 +39,10 @@ export default function OwnerPayments() {
       {!data && !error && <PageSkeleton />}
       {data && (
         <>
-          {!data.gcash_ready && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-4 text-sm text-accent-700">
-              <Icon name="phone" size={20} />
-              <span className="flex-1"><strong>Add your GCash number</strong> so tenants can pay you through GCash. Until then they can only pay in person.</span>
-              <Link to="/profile/edit#gcash" className="rounded-lg bg-accent-700 px-3 py-1.5 text-xs font-bold text-white no-underline hover:bg-[#7a470c]">Set up GCash</Link>
-            </div>
-          )}
-
           {data.pending.length > 0 && (
             <section className="grid gap-3">
-              <h2 className="m-0 text-base font-bold text-slate-900">GCash payments to confirm</h2>
-              <p className="m-0 -mt-1 text-xs text-slate-500">Check each reference number and amount in your GCash transaction history before you confirm it.</p>
+              <h2 className="m-0 text-base font-bold text-slate-900">Older manual payments to review</h2>
+              <p className="m-0 -mt-1 text-xs text-slate-500">These are submissions created before wallet payments were enabled.</p>
               {data.pending.map((p) => (
                 <article key={p.id} className={`grid gap-4 rounded-2xl border border-accent-200 bg-white p-5 lg:grid-cols-[1fr_auto] lg:items-center${justDone(p.id) ? ' row-done' : ''}`}>
                   <div className="flex min-w-0 gap-4">

@@ -29,9 +29,6 @@ public class Users {
     /** Roles a referral code can give. Admin accounts can only be created by an admin in Users & Access. */
     public static final List<String[]> REFERRAL_ROLES = ROLES.stream().filter(r -> !r[0].equals("admin")).toList();
 
-    /** Philippine mobile number as GCash uses it: 09XXXXXXXXX (11 digits). */
-    public static final Pattern GCASH_NUMBER_RE = Pattern.compile("^09\\d{9}$");
-
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
 
     private final Db db;
@@ -68,10 +65,6 @@ public class Users {
     public static String initials(Row u) {
         return Arrays.stream(SPACES.split(displayName(u))).filter(s -> !s.isEmpty()).limit(2)
             .map(part -> String.valueOf(part.charAt(0))).collect(Collectors.joining()).toUpperCase(Locale.ROOT);
-    }
-
-    public static boolean acceptsGcash(Row u) {
-        return !u.text("gcash_number").isEmpty();
     }
 
     /** A Row from column, value pairs (for people joined into another query). */
@@ -111,31 +104,32 @@ public class Users {
         data.put("is_superuser", "admin".equals(u.str("role")));
         data.put("date_joined", Fmt.iso(u.str("date_joined")));
         data.put("last_login", Fmt.iso(u.str("last_login")));
-        if ("owner".equals(u.str("role"))) {
-            data.put("gcash_name", u.get("gcash_name"));
-            data.put("gcash_number", u.get("gcash_number"));
-            data.put("gcash_qr", ImageType.fileUrl(u.str("gcash_qr")));
-            data.put("accepts_gcash", acceptsGcash(u));
-        }
         return data;
     }
 
     /** What createUser needs; the password is hashed, never stored as plain text. */
     public record NewUser(String username, String email, String password, String firstName, String lastName,
-            String role, String phone, String gcashName, String gcashNumber, boolean isActive, Long referralCodeId) {
+            String role, String phone, boolean isActive, Long referralCodeId) {
         public NewUser(String username, String email, String password, String firstName, String lastName, String role) {
-            this(username, email, password, firstName, lastName, role, "", "", "", true, null);
+            this(username, email, password, firstName, lastName, role, "", true, null);
+        }
+
+        /** Compatibility for existing test fixtures and older seed callers; legacy GCash details are ignored. */
+        @Deprecated
+        public NewUser(String username, String email, String password, String firstName, String lastName,
+                String role, String phone, String ignoredGcashName, String ignoredGcashNumber, Boolean isActive,
+                Long referralCodeId) {
+            this(username, email, password, firstName, lastName, role, phone, isActive == null || isActive, referralCodeId);
         }
     }
 
     public Row createUser(NewUser u) {
         long id = db.insert("""
-            INSERT INTO users (username, email, password, first_name, last_name, role, phone, gcash_name, gcash_number,
-              is_active, date_joined, referral_code_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            INSERT INTO users (username, email, password, first_name, last_name, role, phone, is_active, date_joined, referral_code_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             u.username(), u.email().toLowerCase(Locale.ROOT), Passwords.hash(u.password()), nz(u.firstName()),
-            nz(u.lastName()), u.role() == null ? "tenant" : u.role(), nz(u.phone()), nz(u.gcashName()), nz(u.gcashNumber()),
-            u.isActive() ? 1 : 0, Fmt.nowIso(), u.referralCodeId());
+            nz(u.lastName()), u.role() == null ? "tenant" : u.role(), nz(u.phone()), u.isActive() ? 1 : 0,
+            Fmt.nowIso(), u.referralCodeId());
         return findUser(id);
     }
 

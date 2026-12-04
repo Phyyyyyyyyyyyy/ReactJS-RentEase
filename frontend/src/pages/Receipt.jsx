@@ -31,7 +31,7 @@ export default function Receipt() {
             <img src={asset('brand/rentease-app-icon-3d-192.png')} alt="" width="52" height="52" className="-m-1 shrink-0" />
             <div>
               <strong className="block text-xl font-extrabold tracking-tight text-brand">Rent<span className="text-accent-dark">Ease</span></strong>
-              <p className="m-0 mt-0.5 text-xs text-slate-500">Official rent receipt</p>
+              <p className="m-0 mt-0.5 text-xs text-slate-500">Payment receipt</p>
             </div>
           </div>
           <div className="text-right">
@@ -46,7 +46,7 @@ export default function Receipt() {
         </div>
         <dl className="m-0 grid gap-3 border-t border-slate-200 pt-5 text-sm">
           <Row label="Received from" value={`${r.tenant.full_name} (${r.tenant.email})`} />
-          <Row label="For" value={`Rent · ${r.property.name} ${r.unit}`} />
+          <Row label="For" value={`${r.kind_display || 'Rent payment'} · ${r.property.name} ${r.unit}`} />
           <Row label="Address" value={`${r.property.address}, ${r.property.city}`} />
           <Row label="Payment method" value={r.method_display} />
           {r.reference_number && <Row label="Reference no." value={r.reference_number} />}

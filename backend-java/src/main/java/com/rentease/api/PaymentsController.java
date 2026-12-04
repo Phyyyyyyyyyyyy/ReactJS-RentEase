@@ -4,13 +4,11 @@ import static com.rentease.domain.Payments.PAYMENT_ORDER;
 import static com.rentease.domain.Payments.PAYMENT_SELECT;
 import static com.rentease.domain.Properties.runs;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,9 +30,6 @@ import com.rentease.http.CurrentUser;
 import com.rentease.http.Endpoint;
 import com.rentease.http.Form;
 import com.rentease.http.RequestData;
-import com.rentease.http.UploadedFile;
-import com.rentease.media.ImageType;
-import com.rentease.media.MediaStorage;
 import com.rentease.util.Fmt;
 
 /**
@@ -45,32 +40,19 @@ import com.rentease.util.Fmt;
  */
 @RestController
 public class PaymentsController {
-    /** GCash reference numbers are 13 digits (shown on the receipt after sending money). */
-    private static final Pattern GCASH_REFERENCE_RE = Pattern.compile("^\\d{13}$");
-    private static final long MAX_PROOF_BYTES = 5L * 1024 * 1024;
-    private static final String ALREADY_SUBMITTED = "This reference number has already been submitted.";
-
     private final Db db;
     private final Billing billing;
     private final Notifications notifications;
-    private final MediaStorage media;
-
-    public PaymentsController(Db db, Billing billing, Notifications notifications, MediaStorage media) {
+    public PaymentsController(Db db, Billing billing, Notifications notifications) {
         this.db = db;
         this.billing = billing;
         this.notifications = notifications;
-        this.media = media;
     }
 
     private static String paidOn(Form form) {
         String date = form.date("paid_on");
         if (date != null && date.compareTo(Fmt.today()) > 0) form.error("paid_on", "The payment date cannot be in the future.");
         return date;
-    }
-
-    private boolean referenceInUse(String reference) {
-        return db.get("SELECT 1 AS x FROM payments WHERE method = 'gcash' AND reference_number = ? AND status <> 'rejected'",
-            reference) != null;
     }
 
     private static ResponseEntity<Map<String, Object>> created(String message) {
@@ -87,91 +69,36 @@ public class PaymentsController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("ledgers", ledgers.stream().map(Payments::ledgerJson).toList());
         result.put("history", history.stream().map(p -> Payments.paymentJson(p, user)).toList());
+        result.put("utilities", db.all("""
+            SELECT b.*, u.name AS unit_name, p.name AS property_name FROM utility_bills b
+            JOIN applications a ON a.id = b.tenancy_id JOIN units u ON u.id = a.unit_id
+            JOIN properties p ON p.id = u.property_id WHERE a.tenant_id = ?
+            ORDER BY CASE WHEN b.status = 'unpaid' THEN 0 ELSE 1 END, b.due_date DESC, b.id DESC""", user.id())
+            .stream().map(PaymentsController::utilityJson).toList());
         return result;
     }
 
-    private Tenancy tenantTenancy(String id, Row user) {
-        List<Tenancy> found = billing.tenanciesFor(Filter.tenant(user.id()).andId(Ids.parse(id)));
-        if (found.isEmpty()) throw ApiException.notFound();
-        Tenancy tenancy = found.get(0);
-        if (!Users.acceptsGcash(tenancy.owner())) {
-            throw ApiException.fail(Users.displayName(tenancy.owner())
-                + " has not set up GCash yet. Pay them in person, and they will record it here.");
-        }
-        return tenancy;
+    private static Map<String, Object> utilityJson(Row bill) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", bill.get("id"));
+        data.put("tenancy_id", bill.get("tenancy_id"));
+        data.put("category", utilityLabel(bill.str("category")));
+        data.put("description", bill.get("description"));
+        data.put("amount", Fmt.money(bill.num("amount")));
+        data.put("due_date", bill.get("due_date"));
+        data.put("status", bill.get("status"));
+        data.put("payment_id", bill.get("payment_id"));
+        data.put("where", bill.str("property_name") + " · " + bill.str("unit_name"));
+        return data;
     }
 
-    @Endpoint(roles = "tenant")
-    @GetMapping("/api/payments/{id}/gcash/")
-    public Map<String, Object> gcash(@PathVariable String id, @CurrentUser Row user) {
-        Tenancy tenancy = tenantTenancy(id, user);
-        Row owner = tenancy.owner();
-        Map<String, Object> gcash = new LinkedHashMap<>();
-        gcash.put("name", owner.get("gcash_name"));
-        gcash.put("number", owner.get("gcash_number"));
-        gcash.put("qr", ImageType.fileUrl(owner.str("gcash_qr")));
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("ledger", Payments.ledgerJson(billing.ledgerFor(tenancy)));
-        result.put("gcash", gcash);
-        result.put("today", Fmt.today());
-        return result;
-    }
-
-    @Endpoint(roles = "tenant", uploads = true)
-    @PostMapping("/api/payments/{id}/gcash/")
-    public ResponseEntity<Map<String, Object>> submitGcash(@PathVariable String id, @CurrentUser Row user, RequestData body)
-            throws IOException {
-        Tenancy tenancy = tenantTenancy(id, user);
-        Form form = body.form();
-        Long amount = form.money("amount", true, 1);
-        String reference = form.text("reference_number", 20);
-        if (!reference.isEmpty() && form.ok("reference_number")) {
-            if (!GCASH_REFERENCE_RE.matcher(reference).matches()) {
-                form.error("reference_number", "Enter the 13-digit reference number from your GCash receipt.");
-            } else if (referenceInUse(reference)) {
-                form.error("reference_number", ALREADY_SUBMITTED);
-            }
-        }
-        String date = paidOn(form);
-        String note = form.optionalText("note", 255);
-        UploadedFile proof = form.file("proof");
-        if (proof != null) {
-            if (ImageType.of(proof) == null) form.error("proof", ImageType.INVALID_IMAGE);
-            else if (proof.size() > MAX_PROOF_BYTES) form.error("proof", "The screenshot must be 5 MB or smaller.");
-        }
-        form.check();
-
-        String proofPath = proof != null ? media.save("payment_proofs", proof) : "";
-        try {
-            db.insert("""
-                INSERT INTO payments (tenancy_id, amount, method, reference_number, proof, paid_on, note, status,
-                  recorded_by_id, created_at)
-                VALUES (?, ?, 'gcash', ?, ?, ?, ?, 'pending', ?, ?)""",
-                tenancy.id(), amount, reference, proofPath, date, note, user.id(), Fmt.nowIso());
-        } catch (RuntimeException error) {
-            media.remove(proofPath);
-            // The same reference submitted at the same moment by another request.
-            if (Db.isUniqueViolation(error)) throw ApiException.formErrors(Map.of("reference_number", List.of(ALREADY_SUBMITTED)));
-            throw error;
-        }
-        notifications.notify(notifications.runnersOfUnit(tenancy.unitId()), "payment",
-            Users.displayName(tenancy.tenant()) + " sent a " + Fmt.peso(amount) + " GCash payment for " + tenancy.unit().name()
-                + ". Check reference " + reference + " and confirm it.", "/owner/payments");
-        return created("GCash payment of " + Fmt.peso(amount)
-            + " submitted. It will count toward your balance once the owner confirms it.");
-    }
-
-    @Endpoint(roles = "tenant")
-    @PostMapping("/api/payments/submissions/{id}/cancel/")
-    public Map<String, Object> cancel(@PathVariable String id, @CurrentUser Row user) {
-        Row payment = db.get(PAYMENT_SELECT
-            + " WHERE pay.id = ? AND a.tenant_id = ? AND pay.recorded_by_id = ? AND pay.status = 'pending'",
-            Ids.parse(id), user.id(), user.id());
-        if (payment == null) throw ApiException.notFound();
-        int changes = db.run("DELETE FROM payments WHERE id = ? AND status = 'pending'", payment.id());
-        if (changes == 0) throw ApiException.notFound();
-        media.remove(payment.text("proof"));
-        return Map.of("message", "GCash submission cancelled.");
+    private static String utilityLabel(String key) {
+        return switch (key) {
+            case "electricity" -> "Electricity";
+            case "water" -> "Water";
+            case "internet" -> "Internet";
+            default -> "Other";
+        };
     }
 
     // ----------------------------------------------------------------- owner
@@ -190,8 +117,6 @@ public class PaymentsController {
         result.put("ledgers", ledgers.stream().map(Payments::ledgerJson).toList());
         result.put("pending", pending.stream().map(p -> Payments.paymentJson(p, user)).toList());
         result.put("outstanding", Fmt.money(ledgers.stream().mapToLong(Ledger::balance).sum()));
-        // Managers don't receive rent themselves, so they never need to set up GCash.
-        result.put("gcash_ready", "manager".equals(user.str("role")) || Users.acceptsGcash(user));
         return result;
     }
 
@@ -209,6 +134,11 @@ public class PaymentsController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("ledger", Payments.ledgerJson(billing.ledgerFor(tenancy)));
         result.put("history", history.stream().map(p -> Payments.paymentJson(p, user)).toList());
+        result.put("utilities", db.all("""
+            SELECT b.*, u.name AS unit_name, p.name AS property_name FROM utility_bills b
+            JOIN applications a ON a.id = b.tenancy_id JOIN units u ON u.id = a.unit_id
+            JOIN properties p ON p.id = u.property_id WHERE b.tenancy_id = ? ORDER BY b.due_date DESC, b.id DESC""",
+            tenancy.id()).stream().map(PaymentsController::utilityJson).toList());
         result.put("today", Fmt.today());
         return result;
     }
@@ -225,22 +155,13 @@ public class PaymentsController {
         String date = paidOn(form);
         String reference = form.optionalText("reference_number", 20);
         String note = form.optionalText("note", 255);
-        String duplicate = "This GCash reference number is already recorded.";
-        if ("gcash".equals(method) && !reference.isEmpty() && form.ok("reference_number") && referenceInUse(reference)) {
-            form.error("reference_number", duplicate);
-        }
         form.check();
         String now = Fmt.nowIso();
-        try {
-            db.insert("""
+        db.insert("""
                 INSERT INTO payments (tenancy_id, amount, method, reference_number, paid_on, note, status, recorded_by_id,
                   reviewed_at, created_at, kind)
                 VALUES (?, ?, ?, ?, ?, ?, 'confirmed', ?, ?, ?, ?)""",
                 tenancy.id(), amount, method, reference, date, note, user.id(), now, now, kind);
-        } catch (RuntimeException error) {
-            if (Db.isUniqueViolation(error)) throw ApiException.formErrors(Map.of("reference_number", List.of(duplicate)));
-            throw error;
-        }
         Ledger after = billing.ledgerFor(tenancy);
         String status = "Fully paid.";
         if (after.balance() != 0) status = Fmt.peso(after.balance()) + " still owed.";
@@ -271,7 +192,7 @@ public class PaymentsController {
         String message;
         if (decision.equals("confirm")) {
             status = "confirmed";
-            message = "Confirmed " + Fmt.peso(amount) + " GCash payment from " + tenant + ".";
+            message = "Confirmed " + Fmt.peso(amount) + " " + payment.str("method_display") + " payment from " + tenant + ".";
         } else {
             Object reasonValue = body.get("reason");
             String reason = reasonValue instanceof String s && s.length() <= 255 ? s.strip() : "";
@@ -286,7 +207,7 @@ public class PaymentsController {
         if (changes == 0) throw ApiException.fail(handled);
         String where = payment.str("property_name") + " " + payment.str("unit_name");
         String tenantMessage = switch (decision) {
-            case "confirm" -> "Your " + Fmt.peso(amount) + " GCash payment for " + where + " was confirmed.";
+            case "confirm" -> "Your " + Fmt.peso(amount) + " " + payment.str("method_display") + " payment for " + where + " was confirmed.";
             case "reject" -> "Your " + Fmt.peso(amount) + " payment for " + where + " was rejected"
                 + (ownerNote != null && !ownerNote.isEmpty() ? ": " + ownerNote : ".");
             default -> "A " + Fmt.peso(amount) + " payment for " + where + " was voided and no longer counts toward your balance.";

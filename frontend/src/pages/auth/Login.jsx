@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router';
 import AuthLayout from '../../components/AuthLayout';
 import Icon from '../../components/Icon';
@@ -19,7 +20,7 @@ export default function Login() {
     form.submit(async (values) => {
       const data = await api('/auth/login/', { method: 'POST', body: values });
       flash('success', data.message);
-      setUser(data.user); // <GuestOnly> then sends them on (to ?next= or their dashboard)
+      setUser(data.user);
     });
   };
 

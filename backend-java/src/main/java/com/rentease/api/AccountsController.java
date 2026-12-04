@@ -233,7 +233,6 @@ public class AccountsController {
     @Endpoint(uploads = true)
     @PostMapping("/api/profile/")
     public Map<String, Object> updateProfile(@CurrentUser Row user, RequestData body) throws java.io.IOException {
-        boolean isOwner = "owner".equals(user.str("role"));
         Form form = body.form();
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("first_name", form.text("first_name", 150));
@@ -246,7 +245,7 @@ public class AccountsController {
         }
 
         // Image fields work like a file input with a "Clear" checkbox.
-        List<String> imageFields = isOwner ? List.of("profile_photo", "gcash_qr") : List.of("profile_photo");
+        List<String> imageFields = List.of("profile_photo");
         Map<String, UploadedFile> imageChanges = new LinkedHashMap<>();
         for (String field : imageFields) {
             UploadedFile file = form.file(field);
@@ -261,26 +260,11 @@ public class AccountsController {
             }
         }
 
-        // Only property owners receive rent, so only they set GCash details.
-        if (isOwner) {
-            String gcashName = form.optionalText("gcash_name", 100);
-            values.put("gcash_name", gcashName);
-            // Accept "0917 123 4567" or "0917-123-4567".
-            String number = form.optionalText("gcash_number", 15).replaceAll("[\\s-]", "");
-            if (!number.isEmpty() && form.ok("gcash_number") && !Users.GCASH_NUMBER_RE.matcher(number).matches()) {
-                form.error("gcash_number", "Enter an 11-digit mobile number starting with 09, e.g. 09171234567.");
-            }
-            values.put("gcash_number", number);
-            if (!number.isEmpty() && form.ok("gcash_number") && gcashName.isEmpty() && form.ok("gcash_name")) {
-                form.error("gcash_name", "Enter the name on your GCash account so tenants can check they are paying you.");
-            }
-        }
         form.check();
 
         for (Map.Entry<String, UploadedFile> change : imageChanges.entrySet()) {
             String field = change.getKey();
-            String folder = field.equals("gcash_qr") ? "gcash_qr" : "profile_photos";
-            values.put(field, change.getValue() != null ? media.save(folder, change.getValue()) : "");
+            values.put(field, change.getValue() != null ? media.save("profile_photos", change.getValue()) : "");
             media.remove(user.str(field));
         }
         StringBuilder sets = new StringBuilder();
@@ -336,7 +320,7 @@ public class AccountsController {
         return result;
     }
 
-    /** GCash payments waiting for confirmation on properties the user owns or manages. */
+    /** Older manually submitted payments awaiting review on properties the user owns or manages. */
     long countPendingPayments(long userId) {
         return count(db, """
             SELECT COUNT(*) AS n FROM payments pay JOIN applications a ON a.id = pay.tenancy_id
@@ -400,7 +384,7 @@ public class AccountsController {
         }).toList());
         data.put("occupied_units", count(db, unitsSql + " AND u.status = 'occupied'", user.id(), user.id()));
 
-        // GCash payments waiting for a check, oldest first (the order the payments page lists them).
+        // Pending historical submissions, oldest first.
         data.put("pending_payments", db.all(Payments.PAYMENT_SELECT + " WHERE " + runs
                 + " AND pay.status = 'pending' ORDER BY pay.created_at, pay.id LIMIT 5", user.id(), user.id())
             .stream().map(p -> Payments.paymentJson(p, user)).toList());

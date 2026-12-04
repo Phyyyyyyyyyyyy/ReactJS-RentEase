@@ -39,18 +39,6 @@ export default function Profile() {
             <dt>Username</dt><dd>{user.username}</dd>
             <dt>Email address</dt><dd>{user.email}</dd>
             <dt>Contact number</dt><dd>{user.phone || '—'}</dd>
-            {user.role === 'owner' && (
-              <>
-                <dt>GCash</dt>
-                <dd>
-                  {user.gcash_number ? (
-                    <>{user.gcash_number} · {user.gcash_name}{user.gcash_qr && ' · QR uploaded'}</>
-                  ) : (
-                    <>Not set up. <Link to="/profile/edit#gcash" className="font-semibold text-brand">Add GCash</Link> so tenants can pay you through GCash</>
-                  )}
-                </dd>
-              </>
-            )}
             <dt>Member since</dt><dd>{formatDate(user.date_joined, 'F j, Y')}</dd>
             <dt>Last login</dt><dd>{formatDate(user.last_login, 'F j, Y g:i A') || '—'}</dd>
           </dl>

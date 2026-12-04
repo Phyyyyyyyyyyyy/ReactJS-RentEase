@@ -131,7 +131,7 @@ export function OwnerDashboard({ manager = false }) {
     <DashboardData>{(d) => {
       const todo = [];
       if (d.app_pending) todo.push(`${count(d.app_pending, 'application')} to review`);
-      if (d.payments_to_confirm) todo.push(`${count(d.payments_to_confirm, 'GCash payment')} to confirm`);
+      if (d.payments_to_confirm) todo.push(`${count(d.payments_to_confirm, 'manual payment')} to review`);
       if (d.overdue_count) todo.push(`${count(d.overdue_count, 'tenant')} behind on rent`);
 
       let summary;
@@ -194,7 +194,7 @@ export function OwnerDashboard({ manager = false }) {
                   ))}
                 </NeedsGroup>
                 {todo.length === 0 && (
-                  <EmptyLine>New applications, GCash payments to confirm and overdue rent will show up here.</EmptyLine>
+                  <EmptyLine>New applications, payment reviews and overdue rent will show up here.</EmptyLine>
                 )}
               </div>
             </Panel>
@@ -252,7 +252,7 @@ function RentBanner({ rent: r }) {
         {headline}
         {r.pending_count > 0 && (
           <p className="m-0 text-[13px] font-semibold text-accent-700">
-            {r.pending_count > 1 ? `${r.pending_count} GCash payments (${peso(r.pending_total)}) are` : `${peso(r.pending_total)} GCash payment is`} waiting for the owner to confirm
+            {r.pending_count > 1 ? `${r.pending_count} manual payments (${peso(r.pending_total)}) are` : `${peso(r.pending_total)} manual payment is`} waiting for the owner to review
           </p>
         )}
       </div>

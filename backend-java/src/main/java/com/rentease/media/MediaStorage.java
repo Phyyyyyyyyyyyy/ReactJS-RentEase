@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 import com.rentease.http.UploadedFile;
 
 /**
- * Where uploaded images (profile photos, GCash QR codes, payment screenshots) are kept.
+ * Where uploaded images (profile photos and legacy payment screenshots) are kept.
  *
  *   DiskStorage       files in a folder (backend-java/media). Fine locally, but on Render the
  *                     disk is wiped on every restart and deploy, so images disappear there.

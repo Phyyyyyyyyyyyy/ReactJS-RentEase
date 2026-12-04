@@ -310,7 +310,7 @@ public class FinancesController {
         List<List<Object>> lines = new ArrayList<>();
         lines.add(Csv.row("RentEase financial report", r.start() + " to " + r.end()));
         lines.add(List.of());
-        lines.add(Csv.row("Property", "Rent received (PHP)", "Payments", "Expenses (PHP)", "Net (PHP)"));
+        lines.add(Csv.row("Property", "Payments received (PHP)", "Payments", "Expenses (PHP)", "Net (PHP)"));
         for (PropertyTotals p : r.properties()) {
             lines.add(Csv.row(p.name(), Fmt.money(p.income()), p.payments(), Fmt.money(p.expenses()), Fmt.money(p.net())));
         }

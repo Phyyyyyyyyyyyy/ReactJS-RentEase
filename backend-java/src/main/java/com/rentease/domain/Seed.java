@@ -63,8 +63,7 @@ public class Seed {
                 log.accept("  skip   " + u.username() + " (already exists)");
                 continue;
             }
-            users.createUser(new Users.NewUser(u.username(), u.email(), password, u.first(), u.last(), u.role(), u.phone(),
-                "", "", true, null));
+            users.createUser(new Users.NewUser(u.username(), u.email(), password, u.first(), u.last(), u.role(), u.phone(), true, null));
             log.accept("  create " + u.username() + " (" + Users.ROLE_LABEL.get(u.role()) + ")");
         }
         log.accept("Demo password: " + password);

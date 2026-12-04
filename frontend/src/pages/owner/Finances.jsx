@@ -44,7 +44,7 @@ export default function Finances() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Finances" text="Rent received, expenses, and net income for your properties.">
+      <PageHeader title="Finances" text="Rent and utility payments received, expenses, and net income for your properties.">
         <a className="secondary-button inline-flex items-center gap-2" href={`/api/owner/reports/export/?${range}`} download>
           <Icon name="file" size={16} />Export CSV
         </a>
@@ -84,7 +84,7 @@ function Report({ r, changes }) {
   return (
     <>
       <section className="grid gap-3 sm:grid-cols-3">
-        <Card label="Rent received" value={<CountUp value={r.total_income} format={peso} />} note="confirmed payments" tone="text-slate-900" />
+        <Card label="Payments received" value={<CountUp value={r.total_income} format={peso} />} note="confirmed rent and utility payments" tone="text-slate-900" />
         <Card label="Expenses" value={<CountUp value={r.total_expenses} format={peso} />} note="recorded expenses" tone="text-slate-900" />
         <Card label="Net income" value={<CountUp value={r.net} format={peso} />} note={`${formatDate(r.start, 'M j, Y')} – ${formatDate(r.end, 'M j, Y')}`} tone={netTone} />
       </section>
@@ -93,7 +93,7 @@ function Report({ r, changes }) {
         <div className="panel-heading"><h2>Income and expenses by property</h2></div>
         <div className="table-wrap">
           <table className="compact-table">
-            <thead><tr><th>Property</th><th>Rent received</th><th>Payments</th><th>Expenses</th><th>Net</th></tr></thead>
+            <thead><tr><th>Property</th><th>Payments received</th><th>Payments</th><th>Expenses</th><th>Net</th></tr></thead>
             <tbody>
               {r.properties.map((p) => (
                 <tr key={p.id}>

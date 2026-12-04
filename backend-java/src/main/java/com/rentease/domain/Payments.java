@@ -19,13 +19,14 @@ public final class Payments {
 
     /** Mode of payment. */
     public static final List<String[]> PAYMENT_METHODS = List.of(
-        new String[] {"gcash", "GCash"},
         new String[] {"cash", "Cash (in person)"},
         new String[] {"check", "Check deposit"},
         new String[] {"online_bank", "Online bank deposit"},
         new String[] {"bank", "Bank transfer"},
         new String[] {"other", "Other"});
-    public static final Map<String, String> METHOD_LABEL = Users.labels(PAYMENT_METHODS);
+    public static final Map<String, String> METHOD_LABEL = Map.of(
+        "wallet", "RentEase Wallet", "cash", "Cash (in person)", "check", "Check deposit",
+        "online_bank", "Online bank deposit", "bank", "Bank transfer", "other", "Other", "gcash", "GCash");
 
     /**
      * What the payment is for. Reservation payments count toward a rent-to-own contract price but
@@ -33,6 +34,7 @@ public final class Payments {
      */
     public static final List<String[]> PAYMENT_KINDS = List.of(
         new String[] {"monthly", "Rent payment"},
+        new String[] {"utility", "Utility bill"},
         new String[] {"reservation", "Reservation payment"},
         new String[] {"other", "Other payment"});
     public static final Map<String, String> KIND_LABEL = Users.labels(PAYMENT_KINDS);
@@ -81,7 +83,6 @@ public final class Payments {
         unit.put("property", property);
         Map<String, Object> owner = Users.userBrief(t.owner());
         owner.put("phone", t.owner().get("phone"));
-        owner.put("accepts_gcash", Users.acceptsGcash(t.owner()));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", t.id());
         data.put("tenancy_start", Fmt.iso(t.start()));

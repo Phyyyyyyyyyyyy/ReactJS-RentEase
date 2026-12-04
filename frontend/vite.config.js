@@ -14,6 +14,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    strictPort: true,
     // Forward API calls and uploaded files to the API server, so the browser
     // sees one origin and the session + CSRF cookies just work.
     proxy: {

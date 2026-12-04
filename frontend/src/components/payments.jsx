@@ -85,7 +85,7 @@ export function balanceTone(ledger) {
   return 'bg-emerald-50';
 }
 
-/** Links to the tenant's uploaded GCash screenshot and, once confirmed, the official receipt. */
+/** Link to a confirmed payment's official receipt. */
 export function ReceiptLink({ payment }) {
   return (
     <>

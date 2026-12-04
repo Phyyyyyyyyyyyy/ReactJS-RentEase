@@ -19,7 +19,6 @@ export const PAYMENT_METHODS = [
   ['cash', 'Cash (in person)'],
   ['check', 'Check deposit'],
   ['online_bank', 'Online bank deposit'],
-  ['gcash', 'GCash'],
   ['bank', 'Bank transfer'],
   ['other', 'Other'],
 ];
@@ -60,6 +59,7 @@ export const ROLE_MENUS = {
     { to: '/owner/applications', label: 'Applications', icon: 'file', badge: 'pending_applications', badgeLabel: 'pending' },
     { to: '/owner/payments', label: 'Rent Payments', icon: 'wallet', badge: 'pending_payments', badgeLabel: 'to confirm' },
     { to: '/owner/finances', label: 'Finances', icon: 'chart' },
+    { to: '/wallet', label: 'Digital Wallet', icon: 'wallet' },
     { to: '/profile', label: 'My Profile', icon: 'user' },
   ],
   tenant: [
@@ -67,6 +67,7 @@ export const ROLE_MENUS = {
     { to: '/browse', label: 'Browse Properties', icon: 'search' },
     { to: '/applications', label: 'My Applications', icon: 'file', badge: 'pending_applications', badgeLabel: 'pending' },
     { to: '/payments', label: 'Rent & Payments', icon: 'wallet' },
+    { to: '/wallet', label: 'Digital Wallet', icon: 'wallet' },
     { to: '/profile', label: 'My Profile', icon: 'user' },
   ],
   manager: [

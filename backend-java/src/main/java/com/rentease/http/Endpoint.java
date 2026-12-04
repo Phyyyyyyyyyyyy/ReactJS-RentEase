@@ -17,6 +17,6 @@ public @interface Endpoint {
 
     boolean isPublic() default false;
 
-    /** Accepts multipart/form-data with files (profile photos, GCash QR codes, receipts). */
+    /** Accepts multipart/form-data with files (currently profile photos and payment receipts). */
     boolean uploads() default false;
 }

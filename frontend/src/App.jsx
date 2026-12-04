@@ -24,10 +24,10 @@ import Statement from './pages/Statement';
 import ProfileEdit from './pages/ProfileEdit';
 import Browse from './pages/tenant/Browse';
 import EditApplication from './pages/tenant/EditApplication';
-import GCashPay from './pages/tenant/GCashPay';
 import MyApplications from './pages/tenant/MyApplications';
 import PropertyDetail from './pages/tenant/PropertyDetail';
 import TenantPayments from './pages/tenant/TenantPayments';
+import Wallet from './pages/Wallet';
 
 const role = (roles, element) => <RequireAuth roles={roles}>{element}</RequireAuth>;
 
@@ -66,6 +66,7 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/edit" element={<ProfileEdit />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/wallet" element={role(['tenant', 'owner'], <Wallet />)} />
 
         {/* Admin */}
         <Route path="/admin/users" element={role(['admin'], <UserList />)} />
@@ -79,7 +80,6 @@ export default function App() {
         <Route path="/applications" element={role(['tenant'], <MyApplications />)} />
         <Route path="/applications/:id/edit" element={role(['tenant'], <EditApplication />)} />
         <Route path="/payments" element={role(['tenant'], <TenantPayments />)} />
-        <Route path="/payments/:id/gcash" element={role(['tenant'], <GCashPay />)} />
         <Route path="/payments/receipt/:id" element={role(['tenant', 'owner', 'manager'], <Receipt />)} />
         <Route path="/payments/statement/:id" element={role(['tenant', 'owner', 'manager'], <Statement />)} />
 

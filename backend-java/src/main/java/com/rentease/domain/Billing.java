@@ -25,8 +25,8 @@ import com.rentease.util.Fmt;
  * day of that month. Charges are created when a payments page or dashboard is opened, so no
  * scheduled job is needed.
  *
- * A payment counts only once it is confirmed. GCash payments submitted by the tenant wait for
- * the owner to confirm them; payments the owner records count right away. Confirmed money pays
+ * A payment counts only once it is confirmed. Older manual submissions wait for owner review;
+ * wallet payments and payments the owner records count right away. Confirmed money pays
  * off the oldest month first, and anything extra is credit for future months.
  */
 @Component
@@ -116,7 +116,6 @@ public class Billing {
           u.name AS unit_name, u.monthly_rent AS unit_rent, u.status AS unit_status,
           p.id AS property_id, p.name AS property_name, p.owner_id,
           %s,
-          o.gcash_name AS o_gcash_name, o.gcash_number AS o_gcash_number, o.gcash_qr AS o_gcash_qr,
           l.id AS lease_id, l.start_date AS lease_start_date, l.end_date AS lease_end_date, l.monthly_rent AS lease_monthly_rent,
           l.deposit AS lease_deposit, l.status AS lease_status, l.terminated_at AS lease_terminated_at,
           l.lease_type AS lease_lease_type, l.contract_price AS lease_contract_price, l.term_years AS lease_term_years,
@@ -285,7 +284,7 @@ public class Billing {
         // Reservation payments go toward a rent-to-own contract price, not the monthly bills.
         for (Row row : db.all("""
                 SELECT status, SUM(amount) AS total, COUNT(*) AS n FROM payments
-                WHERE tenancy_id = ? AND kind <> 'reservation' GROUP BY status""", t.id())) {
+                WHERE tenancy_id = ? AND kind NOT IN ('reservation', 'utility') GROUP BY status""", t.id())) {
             totals.put(row.str("status"), row.num("total"));
             counts.put(row.str("status"), row.num("n"));
         }

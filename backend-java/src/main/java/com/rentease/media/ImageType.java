@@ -7,7 +7,7 @@ import java.util.Map;
 import com.rentease.http.UploadedFile;
 
 /**
- * Uploaded images (profile photos, GCash QR codes, payment receipts).
+ * Uploaded images (profile photos and legacy payment proofs).
  *
  * Only real images are accepted, checked from the file's contents rather than its name. The
  * saved file always gets the extension of its actual type, so an upload can never be served

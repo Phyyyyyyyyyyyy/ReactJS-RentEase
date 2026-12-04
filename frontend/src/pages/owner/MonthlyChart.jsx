@@ -5,7 +5,7 @@ import { peso } from '../../lib/format';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SERIES = [
-  ['income', 'Rent received'],
+  ['income', 'Payments received'],
   ['expenses', 'Expenses'],
 ];
 
@@ -33,7 +33,7 @@ function compactPeso(n) {
 }
 
 /**
- * Rent received vs. expenses for each of the last 6 or 12 months, as paired bars.
+ * Payments received vs. expenses for each of the last 6 or 12 months, as paired bars.
  * `changes` goes up whenever the page adds or deletes an expense, which fetches the months again.
  */
 export default function MonthlyChart({ changes = 0 }) {
@@ -50,7 +50,7 @@ export default function MonthlyChart({ changes = 0 }) {
   return (
     <section className="panel">
       <div className="panel-heading flex-wrap gap-3">
-        <h2>Rent received vs. expenses, by month</h2>
+        <h2>Payments received vs. expenses, by month</h2>
         <div className="flex gap-2" role="group" aria-label="How many months">
           {[6, 12].map((n) => (
             <button key={n} type="button" onClick={() => setCount(n)} aria-pressed={count === n}
@@ -102,7 +102,7 @@ function Chart({ months, today, showTable }) {
             {values.map((m, i) => {
               const name = monthName(m.month);
               const soFar = m.month === current;
-              const label = `${name.long}${soFar ? ' (so far)' : ''}: rent received ${peso(m.income)}, expenses ${peso(m.expenses)}, net ${peso(m.net)}`;
+              const label = `${name.long}${soFar ? ' (so far)' : ''}: payments received ${peso(m.income)}, expenses ${peso(m.expenses)}, net ${peso(m.net)}`;
               const align = i < values.length / 2 ? 'right' : 'left'; // which side of the month the tooltip goes
               return (
                 <div key={m.month} className={`month-col${active === i ? ' is-active' : ''}`} tabIndex={0} aria-label={label}
@@ -141,7 +141,7 @@ function Chart({ months, today, showTable }) {
       {showTable && (
         <div className="table-wrap mt-4">
           <table className="compact-table">
-            <thead><tr><th>Month</th><th>Rent received</th><th>Expenses</th><th>Net</th></tr></thead>
+            <thead><tr><th>Month</th><th>Payments received</th><th>Expenses</th><th>Net</th></tr></thead>
             <tbody>
               {[...values].reverse().map((m) => (
                 <tr key={m.month}>
